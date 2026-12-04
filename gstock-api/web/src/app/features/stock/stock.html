@@ -1,0 +1,63 @@
+<div class="mx-auto max-w-5xl">
+  <h1 class="gst-titre-page">Stock</h1>
+  <p class="gst-sous-titre">État d'un couple produit / dépôt, calculé côté serveur.</p>
+
+  @if (erreur()) {
+    <p class="gst-alerte gst-alerte--erreur mt-6" role="alert">{{ erreur() }}</p>
+  }
+
+  <div class="mt-6 grid gap-4 gst-surface p-6 sm:grid-cols-2">
+    <div>
+      <label class="gst-label" for="stock-produit">Produit</label>
+      <select id="stock-produit" [value]="produitId()" (change)="produitId.set($any($event.target).value)"
+        class="gst-champ mt-2">
+        <option value="">— Choisir un produit —</option>
+        @for (produit of produits(); track produit.id) {
+          <option [value]="produit.id">{{ produit.nom }} ({{ produit.code }})</option>
+        }
+      </select>
+    </div>
+    <div>
+      <label class="gst-label" for="stock-depot">Dépôt</label>
+      <select id="stock-depot" [value]="depotId()" (change)="depotId.set($any($event.target).value)"
+        class="gst-champ mt-2">
+        <option value="">— Choisir un dépôt —</option>
+        @for (depot of depots(); track depot.id) {
+          <option [value]="depot.id">{{ depot.nom }} ({{ depot.code }})</option>
+        }
+      </select>
+    </div>
+    <div class="sm:col-span-2">
+      <button type="button" (click)="consulter()"
+        class="gst-bouton gst-bouton-primaire">
+        Consulter le stock
+      </button>
+    </div>
+  </div>
+
+  @if (stock(); as etat) {
+    <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="gst-surface p-5">
+        <p class="gst-legende">Physique</p>
+        <p class="gst-valeur mt-2 text-2xl">{{ etat.quantitePhysique }}</p>
+      </div>
+      <div class="gst-surface p-5">
+        <p class="gst-legende">Réservé</p>
+        <p class="gst-valeur mt-2 text-2xl">{{ etat.quantiteReservee }}</p>
+      </div>
+      <div class="gst-surface p-5">
+        <p class="gst-legende">En contrôle</p>
+        <p class="gst-valeur mt-2 text-2xl">{{ etat.quantiteEnControle }}</p>
+      </div>
+      <div class="rounded-2xl border border-teal-200 bg-teal-50 p-5 shadow-sm">
+        <p class="text-xs uppercase tracking-wide text-teal-700">Disponible</p>
+        <p class="mt-2 text-2xl font-semibold tabular-nums text-teal-900">{{ etat.quantiteDisponible }}</p>
+      </div>
+    </div>
+    <div class="mt-4 rounded-2xl border border-slate-200 bg-white p-5 text-sm text-slate-600 shadow-sm">
+      <p>Bloqué : <span class="font-medium tabular-nums text-slate-800">{{ etat.quantiteBloquee }}</span></p>
+      <p class="mt-1">CUMP : <span class="font-medium tabular-nums text-slate-800">{{ etat.cump }}</span></p>
+      <p class="mt-1">Valeur du stock : <span class="font-medium tabular-nums text-slate-800">{{ etat.valeurStock }}</span> FCFA</p>
+    </div>
+  }
+</div>

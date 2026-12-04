@@ -1,0 +1,191 @@
+<div class="mx-auto max-w-6xl">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h1 class="gst-titre-page">Achats</h1>
+      <p class="gst-sous-titre">Enregistrez une réception puis validez-la. Les quantités arrivées entrent en stock.</p>
+    </div>
+    <button type="button" class="gst-bouton gst-bouton-secondaire"
+      (click)="creationFournisseurOuverte.set(!creationFournisseurOuverte())">
+      {{ creationFournisseurOuverte() ? 'Fermer' : '+ Ajouter un fournisseur' }}
+    </button>
+  </div>
+
+  @if (erreur()) {
+    <p class="gst-alerte gst-alerte--erreur mt-6" role="alert">{{ erreur() }}</p>
+  }
+  @if (succes(); as message) {
+    <p class="gst-alerte gst-alerte--succes mt-6" role="status">{{ message }}</p>
+  }
+
+  @if (creationFournisseurOuverte()) {
+    <section class="gst-surface mt-6 p-6">
+      <h2 class="gst-section-titre">Nouveau fournisseur</h2>
+      <p class="gst-aide">Le fournisseur créé est sélectionné automatiquement pour l'achat en cours.</p>
+      <form class="mt-5 grid gap-4 sm:grid-cols-3 sm:items-end"
+        (submit)="$event.preventDefault(); creerFournisseur()">
+        <div>
+          <label class="gst-label" for="fournisseur-code">Code unique</label>
+          <input id="fournisseur-code" class="gst-champ mt-2" type="text"
+            [value]="nouveauFournisseurCode()"
+            (input)="nouveauFournisseurCode.set($any($event.target).value)" placeholder="F-001" />
+        </div>
+        <div>
+          <label class="gst-label" for="fournisseur-nom">Nom</label>
+          <input id="fournisseur-nom" class="gst-champ mt-2" type="text"
+            [value]="nouveauFournisseurNom()"
+            (input)="nouveauFournisseurNom.set($any($event.target).value)" />
+        </div>
+        <div>
+          <label class="gst-label" for="fournisseur-telephone">Téléphone (facultatif)</label>
+          <input id="fournisseur-telephone" class="gst-champ mt-2" type="text"
+            [value]="nouveauFournisseurTelephone()"
+            (input)="nouveauFournisseurTelephone.set($any($event.target).value)" />
+        </div>
+        <div class="sm:col-span-3">
+          <button type="submit" class="gst-bouton gst-bouton-succes">Enregistrer le fournisseur</button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <div class="mt-6 grid gap-6 lg:grid-cols-2">
+    <form class="gst-surface p-6" (submit)="$event.preventDefault(); creerAchat()">
+      <h2 class="gst-section-titre">1. Créer un achat</h2>
+      <div class="mt-5 grid gap-4">
+        <div>
+          <label class="gst-label" for="achat-fournisseur">Fournisseur</label>
+          <select id="achat-fournisseur" [value]="fournisseurId()" (change)="fournisseurId.set($any($event.target).value)"
+            class="gst-champ mt-2">
+            <option value="">— Choisir un fournisseur —</option>
+            @for (fournisseur of fournisseurs(); track fournisseur.id) { <option [value]="fournisseur.id">{{ fournisseur.nom }}</option> }
+          </select>
+        </div>
+        <div>
+          <label class="gst-label" for="achat-produit">Produit</label>
+          <select id="achat-produit" [value]="produitId()" (change)="produitId.set($any($event.target).value)"
+            class="gst-champ mt-2">
+            <option value="">— Choisir un produit —</option>
+            @for (produit of produits(); track produit.id) { <option [value]="produit.id">{{ produit.nom }}</option> }
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="gst-label" for="achat-quantite">Quantité</label>
+            <input id="achat-quantite" type="number" min="0.001" step="0.001" [value]="quantiteCommandee()"
+              (input)="quantiteCommandee.set($any($event.target).value)"
+              class="gst-champ mt-2" />
+          </div>
+          <div>
+            <label class="gst-label" for="achat-prix">Prix unitaire</label>
+            <input id="achat-prix" type="number" min="0" step="1" [value]="prixUnitaire()"
+              (input)="prixUnitaire.set($any($event.target).value)"
+              class="gst-champ mt-2" />
+          </div>
+        </div>
+      </div>
+      <button type="submit" [disabled]="enCours()"
+        class="gst-bouton gst-bouton-primaire mt-6">
+        Créer l'achat
+      </button>
+      @if (achat(); as a) {
+        <p class="mt-4 text-sm text-slate-600">Achat <span class="font-mono">{{ a.id }}</span> · {{ a.statut }} · {{ a.total }} FCFA</p>
+      }
+    </form>
+
+    <div class="gst-surface p-6">
+      <h2 class="gst-section-titre">2. Réceptionner puis valider</h2>
+      <div class="mt-5 grid gap-4">
+        <div>
+          <label class="gst-label" for="reception-depot">Dépôt</label>
+          <select id="reception-depot" [value]="depotId()" (change)="depotId.set($any($event.target).value)"
+            class="gst-champ mt-2">
+            <option value="">— Choisir un dépôt —</option>
+            @for (depot of depots(); track depot.id) { <option [value]="depot.id">{{ depot.nom }}</option> }
+          </select>
+        </div>
+        <div>
+          <label class="gst-label" for="reception-ligne">Ligne d'achat</label>
+          <select id="reception-ligne" [value]="ligneAchatId()" (change)="ligneAchatId.set($any($event.target).value)"
+            class="gst-champ mt-2">
+            <option value="">— Ligne à réceptionner —</option>
+            @for (ligne of lignesAchat(); track ligne.id) {
+              <option [value]="ligne.id">{{ ligne.produitId }} — commandé {{ ligne.quantiteCommandee }}</option>
+            }
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="gst-label" for="reception-quantite">Quantité reçue</label>
+            <input id="reception-quantite" type="number" min="0.001" step="0.001" [value]="quantiteRecue()"
+              (input)="quantiteRecue.set($any($event.target).value)"
+              class="gst-champ mt-2" />
+          </div>
+          <div>
+            <label class="gst-label" for="reception-frais">Frais d'approche</label>
+            <input id="reception-frais" type="number" min="0" step="1" [value]="montantFrais()"
+              (input)="montantFrais.set($any($event.target).value)"
+              class="gst-champ mt-2" />
+          </div>
+        </div>
+      </div>
+      <div class="mt-5 flex flex-wrap gap-2">
+        <button type="button" (click)="creerReception()"
+          class="gst-bouton gst-bouton-primaire">
+          Créer la réception
+        </button>
+        @if (reception(); as r) {
+          <button type="button" (click)="validerReception()"
+            class="gst-bouton gst-bouton-succes">
+            Valider la réception
+          </button>
+          <p class="w-full text-sm text-slate-600">Réception {{ r.id }} · {{ r.statut }} · coût {{ r.coutTotal }} FCFA</p>
+        }
+      </div>
+
+      <h2 class="mt-8 gst-section-titre">3. Régler le fournisseur</h2>
+      <div class="mt-4 grid gap-4">
+        <div>
+          <label class="gst-label" for="paiement-mode">Mode de paiement</label>
+          <select id="paiement-mode" [value]="modePaiementCode()" (change)="modePaiementCode.set($any($event.target).value)"
+            class="gst-champ mt-2">
+            <option value="">— Choisir un mode —</option>
+            @for (mode of modesPaiement(); track mode.code) { <option [value]="mode.code">{{ mode.libelle }}</option> }
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="gst-label" for="paiement-montant">Montant</label>
+            <input id="paiement-montant" type="number" min="0" step="1" [value]="montantPaiement()"
+              (input)="montantPaiement.set($any($event.target).value)"
+              class="gst-champ mt-2" />
+          </div>
+          <div>
+            <label class="gst-label" for="paiement-reference">Référence</label>
+            <input id="paiement-reference" type="text" [value]="referencePaiement()"
+              (input)="referencePaiement.set($any($event.target).value)"
+              class="gst-champ mt-2" />
+          </div>
+        </div>
+      </div>
+      <button type="button" (click)="payerFournisseur()"
+        class="mt-5 rounded-xl border border-marine-200 px-5 py-2.5 text-sm font-semibold text-marine-800 hover:bg-slate-50">
+        Enregistrer le paiement
+      </button>
+      @if (paiement(); as p) {
+        <p class="mt-3 text-sm text-slate-600">Solde restant : {{ p.soldeRestant }} FCFA</p>
+      }
+    </div>
+  </div>
+
+  <div class="gst-surface mt-6 p-6">
+    <h2 class="text-sm font-semibold uppercase tracking-wide text-slate-500">Achats enregistrés</h2>
+    <ul class="mt-3 divide-y divide-slate-100 text-sm">
+      @for (achat of achats(); track achat.id) {
+        <li class="flex items-center justify-between gap-3 py-2">
+          <span class="font-medium text-slate-800">{{ achat.numero ?? achat.id }}</span>
+          <span class="tabular-nums text-slate-600">{{ achat.total }} FCFA · {{ achat.statut }}</span>
+        </li>
+      } @empty { <li class="py-3 text-slate-500">Aucun achat.</li> }
+    </ul>
+  </div>
+</div>

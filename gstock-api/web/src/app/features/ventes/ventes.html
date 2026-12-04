@@ -1,0 +1,169 @@
+<div class="mx-auto max-w-6xl">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h1 class="gst-titre-page">Nouvelle vente</h1>
+      <p class="gst-sous-titre">Remplissez le formulaire, créez le brouillon, puis validez quand tout est correct.</p>
+    </div>
+    <button type="button" class="gst-bouton gst-bouton-secondaire" (click)="ouvrirCreationClient()">
+      {{ creationClientOuverte() ? 'Fermer' : '+ Ajouter un client' }}
+    </button>
+  </div>
+
+  @if (erreur()) {
+    <p class="gst-alerte gst-alerte--erreur mt-6" role="alert">{{ erreur() }}</p>
+  }
+  @if (succes(); as message) {
+    <p class="gst-alerte gst-alerte--succes mt-6" role="status">{{ message }}</p>
+  }
+  @if (validee(); as v) {
+    <div class="mt-6 rounded-xl border border-teal-200 bg-teal-50 p-4 text-sm text-teal-900" role="status">
+      Vente {{ v.numero }} validée — facture {{ v.factureNumero }} — total {{ v.total }} FCFA.
+    </div>
+  }
+
+  @if (creationClientOuverte()) {
+    <section class="gst-surface mt-6 p-6">
+      <h2 class="gst-section-titre">Nouveau client</h2>
+      <p class="gst-aide">Le client créé est sélectionné automatiquement pour la vente en cours.</p>
+      <form class="mt-5 grid gap-4 sm:grid-cols-2" (submit)="$event.preventDefault(); creerClient()">
+        <div>
+          <label class="gst-label" for="client-code">Code unique</label>
+          <input id="client-code" class="gst-champ mt-2" type="text" [value]="nouveauClientCode()"
+            (input)="nouveauClientCode.set($any($event.target).value)" placeholder="C-001" />
+        </div>
+        <div>
+          <label class="gst-label" for="client-nom">Nom</label>
+          <input id="client-nom" class="gst-champ mt-2" type="text" [value]="nouveauClientNom()"
+            (input)="nouveauClientNom.set($any($event.target).value)" />
+        </div>
+        <div>
+          <label class="gst-label" for="client-telephone">Téléphone (facultatif)</label>
+          <input id="client-telephone" class="gst-champ mt-2" type="text" [value]="nouveauClientTelephone()"
+            (input)="nouveauClientTelephone.set($any($event.target).value)" />
+        </div>
+        <div>
+          <label class="gst-label" for="client-plafond">Plafond de crédit (FCFA, facultatif)</label>
+          <input id="client-plafond" class="gst-champ mt-2" type="number" min="0" step="1"
+            [value]="nouveauClientPlafond()" (input)="nouveauClientPlafond.set($any($event.target).value)" />
+        </div>
+        <div>
+          <label class="gst-label" for="client-delai">Délai de paiement</label>
+          <select id="client-delai" class="gst-champ mt-2" [value]="nouveauClientDelai()"
+            (change)="nouveauClientDelai.set($any($event.target).value)">
+            <option value="7">7 jours</option>
+            <option value="15">15 jours</option>
+            <option value="30">30 jours</option>
+          </select>
+        </div>
+        <div>
+          <label class="gst-label" for="client-categorie">Catégorie commerciale</label>
+          <select id="client-categorie" class="gst-champ mt-2" [value]="categorieCommercialeId()"
+            (change)="categorieCommercialeId.set($any($event.target).value)">
+            <option value="">— Choisir une catégorie —</option>
+            @for (categorie of categoriesCommerciales(); track categorie.id) {
+              <option [value]="categorie.id">{{ categorie.nom }}</option>
+            }
+          </select>
+        </div>
+        <div class="sm:col-span-2">
+          <button type="submit" class="gst-bouton gst-bouton-succes">Enregistrer le client</button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <div class="mt-6 grid gap-6 lg:grid-cols-2">
+    <form class="gst-surface p-6" (submit)="$event.preventDefault(); creer()">
+      <h2 class="gst-section-titre">Nouvelle vente</h2>
+      <div class="mt-5 grid gap-4">
+        <div>
+          <label class="gst-label" for="vente-client">Client</label>
+          <select id="vente-client" [value]="clientId()" (change)="clientId.set($any($event.target).value)"
+            class="gst-champ mt-2">
+            <option value="">— Choisir un client —</option>
+            @for (client of clients(); track client.id) { <option [value]="client.id">{{ client.nom }}</option> }
+          </select>
+        </div>
+        <div>
+          <label class="gst-label" for="vente-mode">Règlement</label>
+          <select id="vente-mode" [value]="modeReglement()" (change)="modeReglement.set($any($event.target).value)"
+            class="gst-champ mt-2">
+            <option value="COMPTANT">Comptant</option>
+            <option value="ACOMPTE_PUIS_SOLDE">Acompte puis solde</option>
+            <option value="CREDIT">Crédit</option>
+          </select>
+        </div>
+        <div>
+          <label class="gst-label" for="vente-produit">Produit</label>
+          <select id="vente-produit" [value]="produitId()" (change)="choisirProduit($any($event.target).value)"
+            class="gst-champ mt-2">
+            <option value="">— Choisir un produit —</option>
+            @for (produit of produits(); track produit.id) { <option [value]="produit.id">{{ produit.nom }}</option> }
+          </select>
+        </div>
+        <div>
+          <label class="gst-label" for="vente-depot">Dépôt</label>
+          <select id="vente-depot" [value]="depotId()" (change)="depotId.set($any($event.target).value)"
+            class="gst-champ mt-2">
+            <option value="">— Choisir un dépôt —</option>
+            @for (depot of depots(); track depot.id) { <option [value]="depot.id">{{ depot.nom }}</option> }
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="gst-label" for="vente-quantite">Quantité</label>
+            <input id="vente-quantite" type="number" min="0.001" step="0.001" [value]="quantite()"
+              (input)="quantite.set($any($event.target).value)"
+              class="gst-champ mt-2" />
+          </div>
+          <div>
+            <label class="gst-label" for="vente-prix">Prix unitaire</label>
+            <input id="vente-prix" type="number" min="0" step="1" [value]="prixUnitaire()"
+              (input)="prixUnitaire.set($any($event.target).value)"
+              class="gst-champ mt-2" />
+          </div>
+        </div>
+        <div>
+          <label class="gst-label" for="vente-remise">Remise globale (FCFA)</label>
+          <input id="vente-remise" type="number" min="0" step="1" [value]="remiseGlobale()"
+            (input)="remiseGlobale.set($any($event.target).value)"
+            class="gst-champ mt-2" />
+        </div>
+      </div>
+      <button type="submit" [disabled]="enCours()"
+        class="gst-bouton gst-bouton-primaire mt-6">
+        Créer le brouillon
+      </button>
+    </form>
+
+    <div class="gst-surface p-6">
+      <h2 class="gst-section-titre">Brouillon en cours</h2>
+      @if (brouillon(); as b) {
+        <p class="mt-4 text-sm text-slate-600">Identifiant : <span class="font-mono text-xs">{{ b.id }}</span></p>
+        <p class="gst-aide mt-2">Statut : <span class="font-medium">{{ b.statut }}</span></p>
+        <p class="gst-aide mt-2">Total : <span class="font-medium tabular-nums">{{ b.total }} FCFA</span></p>
+        <p class="mt-4 rounded-xl bg-amber-50 p-3 text-xs text-amber-800">
+          La validation est idempotente : un renvoi avec la même clé rendra la même réponse.
+        </p>
+        <button type="button" (click)="valider()" [disabled]="enCours()"
+          class="mt-5 gst-bouton gst-bouton-succes">
+          Valider la vente
+        </button>
+      } @else {
+        <p class="mt-4 text-sm text-slate-500">Aucun brouillon en cours. Créez une vente à gauche.</p>
+      }
+
+      <h3 class="mt-8 text-sm font-semibold uppercase tracking-wide text-slate-500">Ventes enregistrées</h3>
+      <ul class="mt-3 divide-y divide-slate-100 text-sm">
+        @for (vente of ventes(); track vente.id) {
+          <li class="flex items-center justify-between gap-3 py-2">
+            <span class="font-medium text-slate-800">{{ vente.numero ?? 'Brouillon' }}</span>
+            <span class="tabular-nums text-slate-600">{{ vente.total }} FCFA · {{ vente.statut }}</span>
+          </li>
+        } @empty {
+          <li class="py-3 text-slate-500">Aucune vente.</li>
+        }
+      </ul>
+    </div>
+  </div>
+</div>

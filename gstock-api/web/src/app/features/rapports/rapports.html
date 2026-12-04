@@ -1,0 +1,92 @@
+<div class="mx-auto max-w-6xl">
+  <h1 class="gst-titre-page">Rapports et imports</h1>
+  <p class="gst-sous-titre">
+    Les exports sont limités au périmètre et journalisés ; aucun import n'est exécuté sans simulation.
+  </p>
+
+  @if (erreur()) {
+    <p class="gst-alerte gst-alerte--erreur mt-6" role="alert">{{ erreur() }}</p>
+  }
+
+  <div class="mt-6 grid gap-6 lg:grid-cols-2">
+    <div class="gst-surface p-6">
+      <h2 class="gst-section-titre">Export des ventes</h2>
+      <p class="gst-aide mt-2">Fichier CSV encodé en UTF-8, généré par le backend.</p>
+      <button type="button" (click)="exporter()"
+        class="gst-bouton gst-bouton-primaire mt-5">
+        Exporter les ventes
+      </button>
+      @if (csv(); as contenu) {
+        <pre class="mt-4 max-h-48 overflow-auto rounded-xl bg-slate-50 p-4 text-xs text-slate-700">{{ contenu }}</pre>
+      }
+    </div>
+
+    <div class="gst-surface p-6">
+      <h2 class="gst-section-titre">Import de référentiel</h2>
+      <div class="mt-5 grid gap-4">
+        <div>
+          <label class="gst-label" for="import-type">Type de données</label>
+          <select id="import-type" [value]="typeDonnees()" (change)="typeDonnees.set($any($event.target).value)"
+            class="gst-champ mt-2">
+            <option value="PRODUIT">Produits — code;nom;prix</option>
+            <option value="STOCK_INITIAL">Stock initial — codeProduit;codeDepot;quantite;cout</option>
+          </select>
+        </div>
+        <div>
+          <label class="gst-label" for="import-nom">Nom de fichier</label>
+          <input id="import-nom" type="text" [value]="nomFichier()" (input)="nomFichier.set($any($event.target).value)"
+            placeholder="produits.csv" class="gst-champ mt-2" />
+        </div>
+        <div>
+          <label class="gst-label" for="import-contenu">Contenu (première ligne = en-tête)</label>
+          <textarea id="import-contenu" rows="5" [value]="contenu()" (input)="contenu.set($any($event.target).value)"
+            placeholder="code;nom;prix&#10;P9;Cahier;1500"
+            class="gst-champ mt-2"></textarea>
+        </div>
+      </div>
+      <button type="button" (click)="preparer()"
+        class="gst-bouton gst-bouton-primaire mt-5">
+        Préparer l'import
+      </button>
+
+      @if (fichier(); as f) {
+        <div class="mt-5 flex flex-wrap gap-2">
+          <button type="button" (click)="simuler()"
+            class="rounded-xl border border-marine-200 px-5 py-2.5 text-sm font-semibold text-marine-800 hover:bg-slate-50">
+            Simuler
+          </button>
+          @if (simulation()) {
+            <button type="button" (click)="confirmer()"
+              class="gst-bouton gst-bouton-succes">
+              Confirmer l'import
+            </button>
+          }
+        </div>
+        <p class="gst-aide mt-3">Fichier {{ f.id }} · {{ f.statut }}</p>
+      }
+    </div>
+  </div>
+
+  @if (simulation(); as s) {
+    <div class="gst-surface mt-6 p-6">
+      <h2 class="gst-section-titre">Rapport de simulation</h2>
+      <p class="gst-aide mt-2">
+        {{ s.valides }} ligne(s) valide(s), {{ s.erreurs }} erreur(s), {{ s.conflits }} conflit(s). Aucune écriture métier.
+      </p>
+      <ul class="mt-4 divide-y divide-slate-100 text-sm">
+        @for (ligne of s.lignes; track ligne.numero) {
+          <li class="flex justify-between gap-4 py-2">
+            <span class="text-slate-500">Ligne {{ ligne.numero }}</span>
+            <span class="text-slate-700">{{ ligne.statut }} — {{ ligne.message }}</span>
+          </li>
+        }
+      </ul>
+    </div>
+  }
+
+  @if (confirmation(); as c) {
+    <div class="mt-6 rounded-2xl border border-teal-200 bg-teal-50 p-6 text-sm text-teal-900" role="status">
+      Import {{ c.statut }} : {{ c.importes }} ligne(s) importée(s), {{ c.ignores }} ignorée(s).
+    </div>
+  }
+</div>

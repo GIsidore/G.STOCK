@@ -1,0 +1,100 @@
+<app-page-header
+  titre="Crédit et échéanciers"
+  sousTitre="Consultez l'exposition d'un client et les échéances calculées par le serveur, sans rien recalculer ici."
+/>
+
+@if (erreur()) {
+  <p class="gst-alerte gst-alerte--erreur mb-6" role="alert">{{ erreur() }}</p>
+}
+
+<div class="grid gap-6 lg:grid-cols-2">
+  <section class="gst-surface p-6">
+    <div class="flex items-center gap-2">
+      <span class="gst-etape"><span>1</span></span>
+      <h2 class="gst-section-titre">Exposition du client</h2>
+    </div>
+
+    @if (clients().length === 0) {
+      <div class="mt-5"><app-etat-vide message="Aucun client actif n'est disponible." /></div>
+    } @else {
+      <div class="mt-5">
+        <label class="gst-label" for="credit-client">Client</label>
+        <select id="credit-client" class="gst-champ mt-2" [value]="clientId()"
+          (change)="choisirClient($any($event.target).value)">
+          <option value="">— Choisir un client —</option>
+          @for (client of clients(); track client.id) {
+            <option [value]="client.id">{{ client.nom }} ({{ client.code }})</option>
+          }
+        </select>
+      </div>
+    }
+
+    @if (exposition(); as exposition) {
+      <div class="mt-6 space-y-3">
+        <div class="gst-ligne">
+          <span>Dus non soldés</span>
+          <span class="gst-valeur">{{ exposition.exposition }} FCFA</span>
+        </div>
+        <div class="gst-ligne">
+          <span>Plafond autorisé</span>
+          <span class="gst-valeur">{{ exposition.plafond }} FCFA</span>
+        </div>
+        <div class="gst-ligne">
+          <span>Avances client <span class="gst-legende">(non déduites)</span></span>
+          <span class="gst-valeur">{{ exposition.avances }} FCFA</span>
+        </div>
+        <div>
+          <div class="mb-1 flex justify-between text-xs" style="color: var(--gst-texte-discret)">
+            <span>Utilisation du plafond</span>
+            <span class="font-semibold tabular-nums">{{ tauxExposition() }} %</span>
+          </div>
+          <div class="gst-barre"><span [style.width.%]="tauxExposition()"></span></div>
+        </div>
+        <p class="gst-aide">Les avances sont affichées pour information : elles ne réduisent pas l'exposition affichée.</p>
+      </div>
+    }
+  </section>
+
+  <section class="gst-surface p-6">
+    <div class="flex items-center gap-2">
+      <span class="gst-etape"><span>2</span></span>
+      <h2 class="gst-section-titre">Échéancier de vente</h2>
+    </div>
+
+    @if (ventes().length === 0) {
+      <div class="mt-5"><app-etat-vide message="Aucune vente à crédit ou avec acompte n'est disponible." /></div>
+    } @else {
+      <div class="mt-5">
+        <label class="gst-label" for="credit-vente">Vente</label>
+        <select id="credit-vente" class="gst-champ mt-2" [value]="venteId()"
+          (change)="choisirVente($any($event.target).value)">
+          <option value="">— Choisir une vente —</option>
+          @for (vente of ventes(); track vente.id) {
+            <option [value]="vente.id">{{ vente.numero ?? vente.id }} — {{ vente.total }} FCFA</option>
+          }
+        </select>
+      </div>
+    }
+
+    @if (tranches().length > 0) {
+      <div class="mt-6 space-y-2">
+        @for (tranche of tranches(); track tranche.id) {
+          <div class="rounded-xl border p-3" style="border-color: var(--gst-bordure)">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-sm font-semibold">Tranche {{ tranche.rang }} · {{ tranche.dateEcheance }}</span>
+              <app-badge [statut]="tranche.statut" />
+            </div>
+            <div class="mt-2 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
+              <span>Prévue : <span class="gst-valeur">{{ tranche.montant }}</span></span>
+              <span>Ajustée : <span class="gst-valeur">{{ tranche.montantAjuste }}</span></span>
+              <span>Payée : <span class="gst-valeur">{{ tranche.montantPaye }}</span></span>
+              <span>Reste : <span class="gst-valeur">{{ tranche.restant }}</span></span>
+            </div>
+          </div>
+        }
+      </div>
+    } @else if (venteId()) {
+      <div class="mt-6"><app-etat-vide message="Aucun échéancier n'est associé à cette vente." /></div>
+    }
+  </section>
+</div>

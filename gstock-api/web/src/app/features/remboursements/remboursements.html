@@ -1,0 +1,87 @@
+<app-page-header
+  titre="Remboursements"
+  sousTitre="Un décaissement consomme toujours un crédit client identifié ; la caisse n'est jamais devinée."
+/>
+
+@if (erreur()) {
+  <p class="gst-alerte gst-alerte--erreur mb-6" role="alert">{{ erreur() }}</p>
+}
+
+<section class="gst-surface p-6">
+  <h2 class="gst-section-titre">Nouveau remboursement</h2>
+  <div class="mt-5 grid gap-4 sm:grid-cols-2">
+    <div>
+      <label class="gst-label" for="remboursement-client">Client</label>
+      <select id="remboursement-client" class="gst-champ mt-2" [value]="clientId()"
+        (change)="clientId.set($any($event.target).value)">
+        <option value="">— Choisir un client —</option>
+        @for (client of clients(); track client.id) {
+          <option [value]="client.id">{{ client.nom }} ({{ client.code }})</option>
+        }
+      </select>
+    </div>
+    <div>
+      <label class="gst-label" for="remboursement-montant">Montant (FCFA)</label>
+      <input id="remboursement-montant" class="gst-champ mt-2" type="number" min="1" step="1"
+        [value]="montant()" (input)="montant.set($any($event.target).value)" />
+    </div>
+    <div>
+      <label class="gst-label" for="remboursement-mode">Mode de paiement</label>
+      <select id="remboursement-mode" class="gst-champ mt-2" [value]="modePaiementCode()"
+        (change)="modePaiementCode.set($any($event.target).value)">
+        <option value="">— Choisir un mode —</option>
+        @for (mode of modesPaiement(); track mode.code) {
+          <option [value]="mode.code">{{ mode.libelle }}</option>
+        }
+      </select>
+    </div>
+    @if (especes()) {
+      <div>
+        <label class="gst-label" for="remboursement-session">Session de caisse ouverte</label>
+        <select id="remboursement-session" class="gst-champ mt-2" [value]="sessionCaisseId()"
+          (change)="sessionCaisseId.set($any($event.target).value)">
+          <option value="">— Session ouverte —</option>
+          @for (session of sessions(); track session.id) {
+            <option [value]="session.id">{{ session.id }} · fond {{ session.fondInitial }} FCFA</option>
+          }
+        </select>
+      </div>
+    }
+    <div class="sm:col-span-2">
+      <label class="gst-label" for="remboursement-motif">Motif du remboursement</label>
+      <input id="remboursement-motif" class="gst-champ mt-2" type="text" [value]="motif()"
+        (input)="motif.set($any($event.target).value)" placeholder="Retour accepté, trop-perçu…" />
+    </div>
+  </div>
+
+  <details class="mt-5 rounded-xl border p-4" style="border-color: var(--gst-bordure)">
+    <summary class="cursor-pointer text-sm font-semibold text-marine-800">Autorisation pour un montant élevé</summary>
+    <p class="gst-aide">Si le seuil configuré est dépassé, un approbateur distinct doit être indiqué.</p>
+    <div class="mt-4 grid gap-4 sm:grid-cols-2">
+      <div>
+        <label class="gst-label" for="remboursement-approbateur">Identifiant de l'approbateur</label>
+        <input id="remboursement-approbateur" class="gst-champ mt-2" type="text" [value]="approbateurId()"
+          (input)="approbateurId.set($any($event.target).value)" />
+      </div>
+      <div>
+        <label class="gst-label" for="remboursement-autorisation">Motif de l'autorisation</label>
+        <input id="remboursement-autorisation" class="gst-champ mt-2" type="text" [value]="motifAutorisation()"
+          (input)="motifAutorisation.set($any($event.target).value)" />
+      </div>
+    </div>
+  </details>
+
+  <button type="button" class="gst-bouton gst-bouton-succes mt-6" (click)="rembourser()">
+    Enregistrer le remboursement
+  </button>
+</section>
+
+@if (resultat(); as resultat) {
+  <div class="gst-alerte gst-alerte--succes mt-6" role="status">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <p class="font-semibold">Remboursement {{ resultat.id }}</p>
+      <app-badge [statut]="resultat.statut" />
+    </div>
+    <p class="mt-2 text-sm">Montant : {{ resultat.montant }} FCFA · crédit {{ resultat.creditId }}</p>
+  </div>
+}

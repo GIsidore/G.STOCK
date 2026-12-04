@@ -1,0 +1,721 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>G.STOCK — Modèle conceptuel V1.3</title><style>
+:root{
+  --paper:#f6f8fa; --surface:#ffffff; --ink:#15212c; --muted:#53647a; --line:#d3dce6; --accent:#0b5cad; --accent-soft:#e4eefa;
+  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0e141a; --surface:#151d25; --ink:#e7eef5; --muted:#9aabbf; --line:#2a3846; --accent:#79b8f5; --accent-soft:#16283a;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0e141a; --surface:#151d25; --ink:#e7eef5; --muted:#9aabbf; --line:#2a3846; --accent:#79b8f5; --accent-soft:#16283a;
+  color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);}
+*,*::before,*::after{box-sizing:inherit;}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55;}
+main{max-width:1080px;margin:0 auto;padding:32px 20px 64px;}
+h1{font-size:clamp(1.7rem,4vw,2.4rem);line-height:1.15;margin:0 0 12px;letter-spacing:-0.01em;}
+h2{font-size:1.35rem;line-height:1.25;margin:48px 0 8px;padding-top:20px;border-top:1px solid var(--line);}
+p{margin:0 0 12px;max-width:72ch;}
+.lead{font-size:1.1rem;color:var(--muted);}
+nav ul{list-style:none;margin:20px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px;}
+nav a{display:inline-block;padding:6px 12px;border:1px solid var(--line);border-radius:6px;color:var(--accent);background:var(--surface);text-decoration:none;font-size:.92rem;}
+nav a:hover,nav a:focus-visible{background:var(--accent-soft);outline:2px solid var(--accent);outline-offset:1px;}
+ul.reading{margin:0 0 8px;padding-left:20px;max-width:72ch;}
+ul.reading li{margin-bottom:6px;}
+.diagram{background:#ffffff;border:1px solid var(--line);border-radius:8px;padding:16px;margin:16px 0 0;overflow-x:auto;}
+.diagram pre.mermaid{margin:0;background:transparent;text-align:center;}
+.table-wrap{overflow-x:auto;margin:16px 0 0;border:1px solid var(--line);border-radius:8px;background:var(--surface);}
+table{border-collapse:collapse;width:100%;font-size:.93rem;}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line);}
+th{background:var(--accent-soft);font-weight:600;}
+tbody tr:last-child td{border-bottom:none;}
+td.mono{font-family:var(--mono);font-size:.84rem;overflow-wrap:anywhere;}
+@media (max-width:600px){main{padding:24px 14px 48px;} th,td{padding:8px 9px;}}
+</style></head><body><main><header><h1>G.STOCK — Modèle conceptuel V1.3</h1><p class="lead">Huit schémas de classes, un par domaine, alignés sur la spécification V1.3 : fiscalité retirée, facturation simple conservée, réduction de créance matérialisée. Ils traduisent la spécification métier avant le modèle physique.</p><nav aria-label="Sections"><ul><li><a href="#01-acces-configuration">Accès et configuration</a></li><li><a href="#02-tracabilite-support">Traçabilité et support</a></li><li><a href="#03-catalogue">Catalogue</a></li><li><a href="#04-stock">Stock</a></li><li><a href="#05-ventes-livraison-facturation">Ventes, livraison et facturation</a></li><li><a href="#06-retours-echanges-annulations">Retours, échanges et annulations</a></li><li><a href="#07-clients-paiements-credit-caisse">Clients, paiements, crédit et caisse</a></li><li><a href="#08-achats-fournisseurs">Achats et fournisseurs</a></li><li><a href="#amendements">Amendements</a></li><li><a href="#enums">Énumérations</a></li><li><a href="#invariants">Invariants</a></li><li><a href="#decisions">Décisions</a></li></ul></nav></header><section id="lecture"><h2>Lire les diagrammes</h2><ul class="reading"><li>Un rectangle avec attributs est défini dans ce schéma ; un rectangle sans attribut est défini dans un autre schéma.</li><li>Le losange plein marque une composition : la partie disparaît avec le tout. La flèche marque une association orientée.</li><li>Cardinalités : 1, 0..1 (facultatif), 0..* (aucun ou plusieurs), 1..* (au moins un).</li><li>Les noms de classes et d’attributs n’ont pas d’accents : ce sont les futurs identifiants du code. Les attributs listés sont les attributs clés, pas toutes les colonnes.</li></ul></section><section id="01-acces-configuration"><h2>Accès et configuration</h2><p>Qui peut agir, où, et avec quels paramètres. Une installation correspond à une entreprise ; les rôles se cumulent ; les périmètres de dépôts et de caisses limitent chaque utilisateur.</p><div class="diagram"><pre class="mermaid">classDiagram
+    class Entreprise {
+        +UUID id
+        +String nom
+        +String adresse
+        +String telephone
+        +String devise
+        +int decimalesDevise
+    }
+    class Utilisateur {
+        +UUID id
+        +String identifiant
+        +String nomComplet
+        +String motDePasseHache
+        +bool actif
+        +int tentativesEchouees
+        +Instant verrouJusqua
+        +int version
+    }
+    class Role {
+        +UUID id
+        +String nom
+        +bool predefini
+    }
+    class Permission {
+        +String code
+        +String description
+    }
+    class SessionUtilisateur {
+        +UUID id
+        +String jetonHache
+        +Instant creeLe
+        +Instant derniereActivite
+        +Instant revoqueeLe
+    }
+    class Depot {
+        +UUID id
+        +String code
+        +String nom
+        +bool actif
+    }
+    class Caisse {
+        +UUID id
+        +String nom
+        +bool active
+    }
+    class Parametre {
+        +String cle
+        +String valeur
+        +String portee
+        +int version
+    }
+    class HistoriqueConfiguration {
+        +UUID id
+        +String ancienneValeur
+        +String nouvelleValeur
+        +String motif
+        +Instant date
+    }
+    Entreprise "1" --&gt; "1..*" Depot : possède
+    Depot "1" --&gt; "0..*" Caisse : héberge
+    Utilisateur "*" -- "1..*" Role : a pour rôles
+    Role "*" -- "*" Permission : accorde
+    Utilisateur "1" --&gt; "0..*" SessionUtilisateur : ouvre
+    Utilisateur "*" -- "*" Depot : accède à
+    Utilisateur "*" -- "*" Caisse : accède à
+    Parametre "1" --&gt; "0..*" HistoriqueConfiguration : est historisé par
+    HistoriqueConfiguration "*" --&gt; "1" Utilisateur : auteur
+</pre></div></section><section id="02-tracabilite-support"><h2>Traçabilité et support</h2><p>Audit, autorisations sur place, notifications, événements pour le patron absent, idempotence, numérotation, pièces jointes et imports.</p><div class="diagram"><pre class="mermaid">classDiagram
+    class JournalAudit {
+        +UUID id
+        +String action
+        +String typeObjet
+        +UUID idObjet
+        +String valeurAvant
+        +String valeurApres
+        +String motif
+        +Instant date
+    }
+    class AutorisationSurPlace {
+        +UUID id
+        +String typeAction
+        +String typeObjet
+        +UUID idObjet
+        +String valeursOperation
+        +String motif
+        +Instant date
+    }
+    class Notification {
+        +UUID id
+        +String type
+        +String priorite
+        +String typeObjetLie
+        +UUID idObjetLie
+        +Instant echeance
+        +Instant luLe
+        +Instant traiteeLe
+    }
+    class EvenementOutbox {
+        +UUID id
+        +String type
+        +String charge
+        +Instant creeLe
+        +Instant publieLe
+    }
+    class CleIdempotence {
+        +String cle
+        +String empreinteRequete
+        +String reponse
+        +Instant creeLe
+    }
+    class CompteurNumerotation {
+        +String typeDocument
+        +String periode
+        +long dernierNumero
+    }
+    class PieceJointe {
+        +UUID id
+        +String nomOriginal
+        +String nomStockage
+        +String typeMime
+        +long taille
+        +String typeObjet
+        +UUID idObjet
+        +Instant ajouteeLe
+    }
+    class ImportFichier {
+        +UUID id
+        +String typeDonnees
+        +String fichierSource
+        +StatutImport statut
+        +Instant creeLe
+        +Instant executeLe
+    }
+    class LigneImportFichier {
+        +int numeroLigne
+        +String statut
+        +String message
+    }
+    JournalAudit "*" --&gt; "1" Utilisateur : acteur
+    AutorisationSurPlace "*" --&gt; "1" Utilisateur : demandeur
+    AutorisationSurPlace "*" --&gt; "1" Utilisateur : approbateur
+    Notification "*" --&gt; "0..1" Utilisateur : destinataire
+    Notification "*" --&gt; "0..1" Role : destinataire
+    PieceJointe "*" --&gt; "1" Utilisateur : ajoutée par
+    ImportFichier "1" *-- "0..*" LigneImportFichier : détaille
+    ImportFichier "*" --&gt; "1" Utilisateur : lancé par
+</pre></div></section><section id="03-catalogue"><h2>Catalogue</h2><p>Produits stockés dans leur unité de base, conditionnements à conversion fixe, codes-barres uniques, tarifs par catégorie avec date d’effet, photos.</p><div class="diagram"><pre class="mermaid">classDiagram
+    class ModeleProduit {
+        +UUID id
+        +String libelle
+    }
+    class CategorieProduit {
+        +UUID id
+        +String nom
+    }
+    class UniteMesure {
+        +UUID id
+        +String code
+        +int precisionDecimales
+    }
+    class Produit {
+        +UUID id
+        +String code
+        +String nom
+        +TypeProduit type
+        +Decimal prixStandard
+        +bool actif
+        +int version
+    }
+    class Conditionnement {
+        +UUID id
+        +String libelle
+        +Decimal facteurConversion
+        +Decimal prixVente
+        +bool actif
+    }
+    class CodeBarres {
+        +String code
+        +bool interne
+    }
+    class CategorieCommerciale {
+        +UUID id
+        +String nom
+    }
+    class TarifProduit {
+        +UUID id
+        +Decimal prix
+        +Instant dateEffet
+    }
+    class PhotoProduit {
+        +UUID id
+        +bool principale
+        +int ordre
+    }
+    ModeleProduit "0..1" --&gt; "0..*" Produit : regroupe les variantes
+    CategorieProduit "1" --&gt; "0..*" Produit : classe
+    UniteMesure "1" --&gt; "0..*" Produit : unité de base
+    Produit "1" *-- "0..*" Conditionnement : se vend en
+    Produit "1" *-- "0..*" CodeBarres : identifié par
+    CodeBarres "*" --&gt; "0..1" Conditionnement : désigne
+    Produit "1" --&gt; "0..*" TarifProduit : tarifé par
+    CategorieCommerciale "1" --&gt; "0..*" TarifProduit : catégorie visée
+    TarifProduit "*" --&gt; "0..1" Conditionnement : prix du conditionnement
+    Produit "1" *-- "0..*" PhotoProduit : illustré par
+    PhotoProduit "*" --&gt; "1" PieceJointe : fichier
+</pre></div></section><section id="04-stock"><h2>Stock</h2><p>Stock par dépôt, mouvements justifiés, réservations, transferts et inventaires. Le stock physique ne devient jamais négatif.</p><div class="diagram"><pre class="mermaid">classDiagram
+    class StockDepot {
+        +UUID id
+        +Decimal quantitePhysique
+        +Decimal quantiteReservee
+        +Decimal quantiteEnControle
+        +Decimal quantiteBloquee
+        +Decimal valeurStock
+        +Decimal cump
+        +int version
+    }
+    class MouvementStock {
+        +UUID id
+        +TypeMouvement type
+        +Decimal deltaPhysique
+        +Decimal deltaEnControle
+        +Decimal deltaBloque
+        +Decimal coutUnitaire
+        +Decimal deltaValeur
+        +String motif
+        +String typeSource
+        +UUID idSource
+        +Instant dateOperation
+        +Instant dateValidation
+    }
+    class Reservation {
+        +UUID id
+        +Decimal quantite
+        +Decimal quantiteConsommee
+        +StatutReservation statut
+    }
+    class TransfertStock {
+        +UUID id
+        +String numero
+        +StatutTransfert statut
+        +Instant date
+    }
+    class LigneTransfert {
+        +Decimal quantite
+        +Decimal cumpSource
+    }
+    class Inventaire {
+        +UUID id
+        +String numero
+        +StatutInventaire statut
+        +Instant demarreLe
+        +Instant valideLe
+    }
+    class LigneInventaire {
+        +Decimal stockTheorique
+        +Decimal quantiteComptee
+        +Decimal mouvementsPendantComptage
+        +Decimal ecart
+        +Decimal correctionValidee
+        +String motif
+    }
+    Produit "1" --&gt; "0..*" StockDepot : stocké dans
+    Depot "1" --&gt; "0..*" StockDepot : contient
+    MouvementStock "*" --&gt; "1" StockDepot : modifie
+    MouvementStock "*" --&gt; "1" Utilisateur : auteur
+    Reservation "*" --&gt; "1" StockDepot : immobilise
+    Reservation "*" --&gt; "1" LigneVente : pour la ligne
+    TransfertStock "*" --&gt; "1" Depot : dépôt source
+    TransfertStock "*" --&gt; "1" Depot : dépôt cible
+    TransfertStock "1" *-- "1..*" LigneTransfert : contient
+    LigneTransfert "*" --&gt; "1" Produit
+    Inventaire "*" --&gt; "1" Depot : porte sur
+    Inventaire "1" *-- "0..*" LigneInventaire : contient
+    LigneInventaire "*" --&gt; "1" Produit
+    LigneInventaire "1" --&gt; "0..1" MouvementStock : génère l ajustement
+    class DesaffectationReservation {
+        +UUID id
+        +Decimal quantite
+        +String motif
+        +Instant date
+    }
+    Reservation "1" --&gt; "0..*" DesaffectationReservation : réduite par
+    DesaffectationReservation "*" --&gt; "0..1" MouvementStock : mouvement déclencheur
+    DesaffectationReservation "*" --&gt; "1" Utilisateur : auteur
+</pre></div></section><section id="05-ventes-livraison-facturation"><h2>Ventes, livraison et facturation</h2><p>Un devis se convertit en vente ; la vente réserve et émet une facture, la livraison sort le stock ; un avoir corrige une facture.</p><div class="diagram"><pre class="mermaid">classDiagram
+    class Devis {
+        +UUID id
+        +String numero
+        +StatutDevis statut
+        +Date dateEmission
+        +Date dateValidite
+        +String nomClientCopie
+        +Decimal total
+        +int version
+    }
+    class LigneDevis {
+        +Decimal quantite
+        +Decimal prixUnitaire
+        +Decimal remise
+        +Decimal net
+    }
+    class Vente {
+        +UUID id
+        +String numero
+        +StatutVente statut
+        +ModeReglement modeReglement
+        +Instant dateValidation
+        +String nomClientCopie
+        +Decimal remiseGlobale
+        +Decimal total
+        +int version
+    }
+    class LigneVente {
+        +UUID id
+        +Decimal quantiteSaisie
+        +Decimal facteurConversion
+        +Decimal quantiteBase
+        +Decimal prixInitial
+        +Decimal remiseAppliquee
+        +Decimal net
+        +Decimal quantiteLivree
+        +Decimal quantiteCloturee
+        +StatutLivraisonLigne statutLivraison
+    }
+    class Livraison {
+        +UUID id
+        +String numero
+        +Instant dateLivraison
+        +String adresse
+        +String contact
+        +String livreur
+    }
+    class LigneLivraison {
+        +Decimal quantite
+        +Decimal coutReference
+    }
+    class Facture {
+        +UUID id
+        +String numero
+        +TypeFacture type
+        +String nomClientCopie
+        +Decimal total
+        +Instant emiseLe
+    }
+    Client "0..1" --&gt; "0..*" Devis : demande
+    Client "0..1" --&gt; "0..*" Vente : achète
+    CategorieCommerciale "1" --&gt; "0..*" Vente : tarif appliqué
+    Devis "1" *-- "1..*" LigneDevis : contient
+    LigneDevis "*" --&gt; "1" Produit
+    Devis "0..1" --&gt; "0..1" Vente : converti en
+    Vente "1" *-- "1..*" LigneVente : contient
+    LigneVente "*" --&gt; "1" Produit
+    LigneVente "*" --&gt; "0..1" Conditionnement
+    LigneVente "*" --&gt; "1" Depot : dépôt de sortie
+    Vente "1" --&gt; "0..*" Livraison : livrée par
+    Livraison "1" *-- "1..*" LigneLivraison : contient
+    LigneLivraison "*" --&gt; "1" LigneVente : livre
+    LigneLivraison "1" --&gt; "0..1" MouvementStock : sortie de stock
+    Vente "1" --&gt; "0..*" Facture : facturée par
+    Facture "*" --&gt; "0..1" Facture : corrige
+</pre></div></section><section id="06-retours-echanges-annulations"><h2>Retours, échanges et annulations</h2><p>Un retour est contrôlé avant toute remise en stock ; un échange est un retour plus une nouvelle vente ; une annulation passe par des opérations compensatrices ; toute réduction de créance est tracée.</p><div class="diagram"><pre class="mermaid">classDiagram
+    class RetourClient {
+        +UUID id
+        +String numero
+        +StatutRetour statut
+        +String motif
+        +Instant date
+    }
+    class LigneRetourClient {
+        +Decimal quantite
+        +DecisionRetour decision
+        +Decimal montantRemboursable
+        +Decimal coutFige
+    }
+    class Echange {
+        +UUID id
+        +Decimal differencePrix
+    }
+    class AnnulationVente {
+        +UUID id
+        +String motif
+        +Instant date
+    }
+    Vente "1" --&gt; "0..*" RetourClient : fait l objet de
+    RetourClient "1" *-- "1..*" LigneRetourClient : contient
+    LigneRetourClient "*" --&gt; "1" LigneVente : ligne d origine
+    LigneRetourClient "1" --&gt; "0..*" MouvementStock : génère
+    RetourClient "1" --&gt; "0..1" Echange : peut devenir
+    Echange "*" --&gt; "1" Vente : nouvelle vente
+    RetourClient "1" --&gt; "0..1" Facture : avoir émis
+    Vente "1" --&gt; "0..1" AnnulationVente : peut être annulée par
+    AnnulationVente "*" --&gt; "1" Utilisateur : auteur
+    AnnulationVente "*" --&gt; "0..1" AutorisationSurPlace : autorisée par
+    class ClotureResteALivrer {
+        +UUID id
+        +String motif
+        +Instant date
+    }
+    Vente "1" --&gt; "0..*" ClotureResteALivrer : peut être soldée par
+    ClotureResteALivrer "*" --&gt; "1" Utilisateur : auteur
+    ClotureResteALivrer "*" --&gt; "0..1" AutorisationSurPlace : autorisée par
+    ClotureResteALivrer "1" --&gt; "0..1" Facture : avoir émis
+    AnnulationVente "1" --&gt; "0..1" Facture : avoir émis
+    class AjustementCreance {
+        +UUID id
+        +Decimal montant
+        +Instant date
+    }
+    AjustementCreance "*" --&gt; "1" Vente : réduit le dû de
+    RetourClient "1" --&gt; "0..1" AjustementCreance : réduit la créance
+    ClotureResteALivrer "1" --&gt; "0..1" AjustementCreance : réduit la créance
+</pre></div></section><section id="07-clients-paiements-credit-caisse"><h2>Clients, paiements, crédit et caisse</h2><p>Les paiements sont affectés aux ventes et le statut des tranches se calcule par cumul ; avances et avoirs de retour forment un seul crédit client ; la caisse ne voit que les espèces.</p><div class="diagram"><pre class="mermaid">classDiagram
+    class Client {
+        +UUID id
+        +String code
+        +String nom
+        +String telephone
+        +Decimal plafondCredit
+        +int delaiPaiementJours
+        +bool actif
+        +int version
+    }
+    class ModePaiement {
+        +String code
+        +bool especes
+        +bool referenceObligatoire
+    }
+    class PaiementClient {
+        +UUID id
+        +Decimal montantRecu
+        +Decimal montantRendu
+        +Decimal montantImpute
+        +Instant date
+        +String operateur
+        +String referenceNormalisee
+        +String numeroPayeur
+        +StatutPaiement statut
+        +StatutVerification statutVerification
+    }
+    class AffectationPaiement {
+        +UUID id
+        +Decimal montant
+    }
+    class Echeancier {
+        +UUID id
+        +Decimal montantTotal
+    }
+    class Tranche {
+        +int rang
+        +Date dateEcheance
+        +Decimal montant
+    }
+    class CreditClient {
+        +UUID id
+        +TypeCredit type
+        +Decimal montantInitial
+        +Decimal montantRestant
+    }
+    class UtilisationCredit {
+        +UUID id
+        +Decimal montant
+        +Instant date
+    }
+    class RemboursementClient {
+        +UUID id
+        +Decimal montant
+        +StatutRemboursement statut
+        +Instant realiseLe
+    }
+    class SessionCaisse {
+        +UUID id
+        +Decimal fondInitial
+        +StatutSession statut
+        +Instant ouverteLe
+        +Instant clotureeLe
+        +Decimal montantTheorique
+        +Decimal montantCompte
+        +Decimal ecart
+        +String motifEcart
+    }
+    class OperationCaisse {
+        +UUID id
+        +TypeOperationCaisse type
+        +Decimal montant
+        +String motif
+        +Instant date
+    }
+    Client "0..1" --&gt; "0..*" PaiementClient : verse
+    PaiementClient "*" --&gt; "1" ModePaiement : mode
+    PaiementClient "*" --&gt; "1" Utilisateur : saisi par
+    PaiementClient "*" --&gt; "0..1" Utilisateur : vérifié par
+    PaiementClient "*" --&gt; "0..1" Vente : paiement de vente
+    PaiementClient "1" --&gt; "0..*" AffectationPaiement : réparti en
+    AffectationPaiement "*" --&gt; "0..1" Vente : solde
+    AffectationPaiement "*" --&gt; "0..1" SoldeInitial : solde
+    Vente "1" --&gt; "0..1" Echeancier : payée selon
+    Echeancier "1" *-- "1..*" Tranche : découpé en
+    Client "1" --&gt; "0..*" CreditClient : dispose de
+    CreditClient "*" --&gt; "0..1" PaiementClient : issu d un excédent
+    CreditClient "*" --&gt; "0..1" RetourClient : issu d un retour
+    CreditClient "1" --&gt; "0..*" UtilisationCredit : consommé par
+    UtilisationCredit "*" --&gt; "1" Vente : appliqué à
+    RemboursementClient "*" --&gt; "1" Client : bénéficiaire
+    RemboursementClient "*" --&gt; "1" CreditClient : consomme le crédit
+    SessionCaisse "*" --&gt; "1" Caisse : ouverte sur
+    SessionCaisse "*" --&gt; "1" Utilisateur : responsable
+    SessionCaisse "1" *-- "0..*" OperationCaisse : enregistre
+    OperationCaisse "0..1" --&gt; "0..1" PaiementClient : espèces reçues
+    OperationCaisse "0..1" --&gt; "0..1" RemboursementClient : espèces rendues
+    OperationCaisse "0..1" --&gt; "0..1" PaiementFournisseur : espèces versées
+    class SoldeInitial {
+        +UUID id
+        +NatureSoldeInitial nature
+        +Decimal montant
+        +Date dateOuverture
+        +Date dateEcheance
+    }
+    Client "1" --&gt; "0..*" SoldeInitial : solde d ouverture
+</pre></div></section><section id="08-achats-fournisseurs"><h2>Achats et fournisseurs</h2><p>L’achat est distinct de la réception ; seule une réception validée entre en stock ; les frais d’approche sont répartis sur les lignes.</p><div class="diagram"><pre class="mermaid">classDiagram
+    class Fournisseur {
+        +UUID id
+        +String code
+        +String nom
+        +String telephone
+        +bool actif
+        +int version
+    }
+    class Achat {
+        +UUID id
+        +String numero
+        +StatutAchat statut
+        +Date dateAchat
+        +String nomFournisseurCopie
+        +Decimal total
+        +int version
+    }
+    class LigneAchat {
+        +Decimal quantiteCommandee
+        +Decimal facteurConversion
+        +Decimal prixUnitaire
+        +Decimal quantiteRecue
+    }
+    class Reception {
+        +UUID id
+        +String numero
+        +StatutReception statut
+        +Instant dateReception
+    }
+    class LigneReception {
+        +Decimal quantiteBase
+        +Decimal coutMarchandise
+        +Decimal fraisApprocheRepartis
+        +Decimal coutRevientUnitaire
+    }
+    class FraisApproche {
+        +UUID id
+        +String nature
+        +Decimal montant
+        +String methodeRepartition
+    }
+    class RetourFournisseur {
+        +UUID id
+        +String numero
+        +StatutRetourFournisseur statut
+        +Instant date
+    }
+    class LigneRetourFournisseur {
+        +Decimal quantite
+    }
+    class AvoirFournisseur {
+        +UUID id
+        +Decimal montant
+        +String statut
+    }
+    class PaiementFournisseur {
+        +UUID id
+        +Decimal montant
+        +Instant date
+        +String reference
+    }
+    Fournisseur "1" --&gt; "0..*" Achat : fournit
+    Achat "1" *-- "1..*" LigneAchat : contient
+    LigneAchat "*" --&gt; "1" Produit
+    Achat "1" --&gt; "0..*" Reception : reçu en
+    Reception "*" --&gt; "1" Depot : dépôt de réception
+    Reception "1" *-- "1..*" LigneReception : contient
+    LigneReception "*" --&gt; "1" LigneAchat : reçoit
+    LigneReception "1" --&gt; "0..1" MouvementStock : entrée de stock
+    Reception "1" *-- "0..*" FraisApproche : frais directs
+    Achat "0..1" --&gt; "0..*" PaiementFournisseur : réglé par
+    Fournisseur "1" --&gt; "0..*" SoldeInitial : solde d ouverture
+    PaiementFournisseur "*" --&gt; "0..1" SoldeInitial : solde
+    PaiementFournisseur "*" --&gt; "1" ModePaiement : mode
+    RetourFournisseur "*" --&gt; "1" Reception : porte sur
+    RetourFournisseur "1" *-- "1..*" LigneRetourFournisseur : contient
+    LigneRetourFournisseur "*" --&gt; "1" LigneReception : retourne
+    LigneRetourFournisseur "1" --&gt; "0..1" MouvementStock : sortie de stock
+    RetourFournisseur "1" --&gt; "0..*" AvoirFournisseur : donne lieu à
+</pre></div></section><section id="amendements"><h2>Amendements issus de l’audit (V1.2) et de la V1.3</h2><p>Changements par rapport à la version précédente des schémas. La colonne Décision renvoie aux questions Q de l’audit et aux décisions D de la spécification.</p><div class="table-wrap"><table><thead><tr><th scope="col">Classes</th><th scope="col">Modification</th><th scope="col">Décision</th></tr></thead><tbody><tr><td>StockDepot, MouvementStock</td><td>valeurStock ajoutée, le CUMP en découle. Mouvement : coutUnitaire, deltaValeur, dateOperation, dateValidation ; types ENTREE_STOCK_INITIAL et AJUSTEMENT_VALEUR</td><td class="mono">Q4</td></tr><tr><td>Reservation, DesaffectationReservation</td><td>Plus d’expiration ; quantiteConsommee ajoutée ; nouvelle classe qui trace chaque désaffectation</td><td class="mono">Q1, Q2, Q13</td></tr><tr><td>LigneVente, ClotureResteALivrer</td><td>quantiteCloturee ajoutée ; état À_APPROVISIONNER ; nouvelle classe pour la clôture du reste à livrer</td><td class="mono">Q2, Q3</td></tr><tr><td>Vente</td><td>modeReglement : COMPTANT, ACOMPTE_PUIS_SOLDE, CREDIT</td><td class="mono">Q8</td></tr><tr><td>AutorisationSurPlace</td><td>empreinteOperation, valeurMax, expireLe, consommeeLe ; statuts CONSOMMEE et EXPIREE (remplacé en V1.3, voir plus bas)</td><td class="mono">Q7</td></tr><tr><td>RemboursementClient</td><td>Lien obligatoire vers CreditClient ; lien vers le retour supprimé</td><td class="mono">Q5</td></tr><tr><td>PaiementClient</td><td>montantRecu, montantRendu, montantImpute ; operateur, referenceNormalisee, numeroPayeur ; statutVerification ; saisi par et vérifié par</td><td class="mono">Q9, AN-11</td></tr><tr><td>SoldeInitial, AffectationPaiement, PaiementFournisseur</td><td>Nouvelle classe de solde d’ouverture (client ou fournisseur) ; un paiement peut la solder comme une vente</td><td class="mono">Q11</td></tr><tr><td>Produit, TauxTvaProduit, Client</td><td>Taux de TVA versionné par date d’effet ; codeRegimeTva sur le produit, regimeTva sur le client (retiré en V1.3, voir plus bas)</td><td class="mono">AN-19</td></tr><tr><td>Entreprise, Produit, Client, Fournisseur, TauxTvaProduit</td><td>TVA et IFU retirés : TauxTvaProduit supprimée ; ifu, regimeTva, codeRegimeTva et modeSaisiePrix supprimés ; adresse et telephone ajoutés à Entreprise pour l’impression des factures</td><td class="mono">D-06 (remplacé), D-31</td></tr><tr><td>Devis, LigneDevis, Vente, LigneVente, Achat</td><td>Un seul montant net : total et net remplacent totalHt, totalTva, totalTtc, netHt, tauxTva et netTtc ; ifuClientCopie supprimé</td><td class="mono">D-06 (remplacé), D-31</td></tr><tr><td>Facture</td><td>statutCertification, referenceFiscale et codeQr supprimés ; numeroInterne devient numero ; nomClientCopie et total ajoutés ; avoir aussi pour une annulation de vente</td><td class="mono">D-07 (remplacé), D-32</td></tr><tr><td>AutorisationSurPlace</td><td>Classe réduite à une trace immuable (typeAction, typeObjet, idObjet, valeursOperation, motif, date) ; plus de statut, d’empreinte, d’expiration ni de consommation ; approbateur obligatoire</td><td class="mono">D-23 (remplacé)</td></tr><tr><td>NoteClient</td><td>Supprimée avec les litiges</td><td class="mono">D-31</td></tr><tr><td>AffectationPaiement, SoldeInitial, Echeancier</td><td>Lien AffectationPaiement vers Tranche supprimé (statut de tranche calculé par cumul) ; échéancier sur solde initial remplacé par l’attribut dateEcheance</td><td class="mono">D-33</td></tr><tr><td>AjustementCreance</td><td>Nouvelle classe : réduction de créance d’un retour ou d’une clôture du reste à livrer, liée à la vente</td><td class="mono">D-34</td></tr></tbody></table></div></section><section id="enums"><h2>Énumérations</h2><p>Valeurs autorisées des types et statuts cités dans les diagrammes. Les transitions permises sont définies à la section 6 de la spécification.</p><div class="table-wrap"><table><thead><tr><th scope="col">Énumération</th><th scope="col">Valeurs</th></tr></thead><tbody><tr><td class="mono">TypeProduit</td><td class="mono">STOCKABLE, SERVICE</td></tr><tr><td class="mono">TypeMouvement</td><td class="mono">ENTREE_RECEPTION, SORTIE_LIVRAISON, ENTREE_RETOUR_CLIENT, CONTROLE_VERS_VENDABLE, CONTROLE_VERS_BLOQUE, SORTIE_RETOUR_FOURNISSEUR, SORTIE_PERTE, AJUSTEMENT_POSITIF, AJUSTEMENT_NEGATIF, TRANSFERT_SORTIE, TRANSFERT_ENTREE, REGULARISATION, ENTREE_STOCK_INITIAL, AJUSTEMENT_VALEUR</td></tr><tr><td class="mono">StatutDevis</td><td class="mono">BROUILLON, EMIS, CONVERTI, EXPIRE, REFUSE</td></tr><tr><td class="mono">StatutVente</td><td class="mono">BROUILLON, VALIDEE, ANNULEE, ABANDONNEE</td></tr><tr><td class="mono">StatutLivraisonLigne</td><td class="mono">A_LIVRER, PARTIELLEMENT_LIVREE, LIVREE (livré + clôturé = vendu), A_APPROVISIONNER, ANNULEE</td></tr><tr><td class="mono">StatutReservation</td><td class="mono">ACTIVE, CONSOMMEE, LIBEREE (aucune expiration automatique)</td></tr><tr><td class="mono">StatutRetour</td><td class="mono">BROUILLON, CONTROLE, ACCEPTE, REFUSE</td></tr><tr><td class="mono">DecisionRetour</td><td class="mono">REMISE_EN_VENTE, DECLASSE, ENDOMMAGE, PERDU</td></tr><tr><td class="mono">TypeFacture</td><td class="mono">FACTURE, AVOIR</td></tr><tr><td class="mono">StatutPaiement</td><td class="mono">ENREGISTRE, COMPENSE</td></tr><tr><td class="mono">StatutRemboursement</td><td class="mono">DEMANDE, REALISE</td></tr><tr><td class="mono">TypeCredit</td><td class="mono">AVANCE, AVOIR_RETOUR</td></tr><tr><td class="mono">StatutSession</td><td class="mono">OUVERTE, CLOTUREE</td></tr><tr><td class="mono">TypeOperationCaisse</td><td class="mono">ENCAISSEMENT, DECAISSEMENT, REMBOURSEMENT</td></tr><tr><td class="mono">StatutAchat</td><td class="mono">BROUILLON, VALIDE, ANNULE (l’état de réception est calculé : non reçu, partiel, complet)</td></tr><tr><td class="mono">StatutReception</td><td class="mono">BROUILLON, VALIDEE</td></tr><tr><td class="mono">StatutRetourFournisseur</td><td class="mono">BROUILLON, VALIDE</td></tr><tr><td class="mono">StatutTransfert</td><td class="mono">BROUILLON, VALIDE</td></tr><tr><td class="mono">StatutInventaire</td><td class="mono">PREPARE, COMPTAGE, RAPPROCHEMENT, EN_ATTENTE_AUTORISATION, VALIDE</td></tr><tr><td class="mono">StatutImport</td><td class="mono">PREPARE, SIMULE, CONFIRME, EXECUTE</td></tr><tr><td class="mono">ModeReglement</td><td class="mono">COMPTANT, ACOMPTE_PUIS_SOLDE, CREDIT</td></tr><tr><td class="mono">StatutVerification</td><td class="mono">DECLARE, VERIFIE</td></tr><tr><td class="mono">NatureSoldeInitial</td><td class="mono">CREANCE_CLIENT, DETTE_FOURNISSEUR</td></tr></tbody></table></div></section><section id="invariants"><h2>Invariants garantis par le modèle</h2><p>Chaque règle de gestion doit être tenue par la base chaque fois que c’est possible, et par le code sous verrou sinon.</p><div class="table-wrap"><table><thead><tr><th scope="col">Invariant</th><th scope="col">Règle</th><th scope="col">Mécanisme prévu</th></tr></thead><tbody><tr><td>Le stock physique et le disponible ne sont jamais négatifs</td><td class="mono">RG-STK-001, 002</td><td>CHECK (physique ≥ 0 et physique ≥ réservé + en contrôle + bloqué) sur StockDepot ; verrou de ligne lors de chaque mouvement</td></tr><tr><td>Une seule ligne de stock par produit et par dépôt</td><td class="mono">RG-STK-003</td><td>UNIQUE (produit, dépôt) sur StockDepot</td></tr><tr><td>Codes produit et codes-barres uniques dans l’installation</td><td class="mono">RG-CAT-004</td><td>UNIQUE sur Produit.code et CodeBarres.code</td></tr><tr><td>Tout mouvement a un document source</td><td class="mono">RG-STK-003</td><td>NOT NULL (typeSource, idSource) ; aucun UPDATE ni DELETE sur MouvementStock</td></tr><tr><td>Quantité livrée ≤ quantité vendue</td><td class="mono">RG-LIV-002</td><td>CHECK sur LigneVente ; verrou de la ligne pendant la livraison</td></tr><tr><td>Quantité retournée ≤ livrée − retours antérieurs</td><td class="mono">RG-RET-001</td><td>Contrôle applicatif sous verrou de la ligne de vente (une somme ne s’exprime pas en CHECK simple)</td></tr><tr><td>Affectations ≤ montant du paiement et ≤ solde de la vente</td><td class="mono">RG-PAI-004</td><td>Contrôle applicatif sous verrou ; trigger différé en filet de sécurité</td></tr><tr><td>Somme des tranches = montant à payer à crédit</td><td class="mono">RG-PAI-006</td><td>Contrainte différée (trigger) vérifiée en fin de transaction</td></tr><tr><td>Référence mobile money unique par mode de paiement</td><td class="mono">RG-PAI-010</td><td>UNIQUE partiel (mode, référence) lorsque la référence n’est pas nulle</td></tr><tr><td>Une seule session ouverte par caisse</td><td class="mono">RG-CAI-001</td><td>UNIQUE partiel (caisse) lorsque statut = OUVERTE</td></tr><tr><td>Numéro unique par type de document et par période</td><td class="mono">RG-NUM-001</td><td>UNIQUE (type, période, numéro) ; CompteurNumerotation verrouillé dans la transaction</td></tr><tr><td>Une requête rejouée ne crée pas de doublon</td><td class="mono">RG-GEN-006</td><td>Clé primaire sur CleIdempotence ; empreinte comparée à chaque rejeu</td></tr><tr><td>Un document validé n’est ni modifié ni supprimé</td><td class="mono">RG-GEN-004</td><td>Triggers refusant UPDATE et DELETE sur les lignes validées ; corrections par nouvelles lignes liées</td></tr><tr><td>Le journal d’audit est en écriture seule</td><td class="mono">RG-SEC-008</td><td>Rôle SQL applicatif sans UPDATE ni DELETE sur JournalAudit</td></tr><tr><td>Une vente validée a au moins une ligne</td><td class="mono">RG-VTE-002</td><td>Contrainte différée (trigger)</td></tr><tr><td>Les fiches modifiables détectent les conflits</td><td class="mono">RG-GEN-008</td><td>Colonne version NOT NULL ; @Version côté JPA</td></tr><tr><td>Les lignes de document conservent leurs valeurs historiques</td><td class="mono">RG-GEN-003</td><td>Colonnes de copie (prix, remise, conversion, coût) NOT NULL sur chaque ligne</td></tr><tr><td>Un utilisateur a au moins un rôle</td><td class="mono">RG-SEC-001</td><td>Contrôle applicatif à la création et à la modification</td></tr><tr><td>valeurStock reste cohérente avec la quantité</td><td class="mono">RG-STK-015</td><td>CHECK (valeurStock ≥ 0) et (quantité physique = 0 ⇒ valeurStock = 0) ; le dernier mouvement solde le résidu d’arrondi</td></tr><tr><td>Livré + clôturé ≤ vendu</td><td class="mono">RG-LIV-009</td><td>CHECK (quantiteLivree + quantiteCloturee ≤ quantiteBase) sur LigneVente</td></tr><tr><td>Un crédit client ne devient jamais négatif</td><td class="mono">RG-RET-009</td><td>CHECK (montantRestant ≥ 0) sur CreditClient ; verrou à chaque consommation</td></tr><tr><td>Une autorisation sur place n’a d’effet que dans la requête qui la porte</td><td class="mono">RG-SEC-006, RG-SEC-013</td><td>Vérification applicative dans la transaction de l’opération (permission ; approbateur différent du demandeur, sauf propriétaire seul marqué) ; aucun UPDATE ni DELETE sur AutorisationSurPlace</td></tr><tr><td>Le vérificateur d’un paiement n’est pas son auteur</td><td class="mono">RG-PAI-014</td><td>CHECK (vérifié par ≠ saisi par)</td></tr><tr><td>Une affectation vise exactement une vente ou un solde initial</td><td class="mono">RG-OUV-001</td><td>CHECK sur AffectationPaiement : un seul des deux liens est non nul</td></tr><tr><td>La clé de création d’un document est permanente</td><td class="mono">RG-GEN-013</td><td>Identifiant UUID v7 généré côté client, utilisé comme clé primaire</td></tr><tr><td>Une seule facture de type FACTURE par vente validée ; numéro unique par type et par période</td><td class="mono">RG-FAC-001, RG-NUM-001</td><td>UNIQUE partiel (vente) lorsque type = FACTURE ; UNIQUE (type, période, numéro) ; CompteurNumerotation verrouillé dans la transaction de validation</td></tr><tr><td>Le total des avoirs d’une facture ne dépasse pas son montant</td><td class="mono">RG-FAC-003</td><td>Contrôle applicatif sous verrou de la facture ; trigger différé en filet de sécurité</td></tr><tr><td>Une réduction de créance ne dépasse pas l’impayé de la vente</td><td class="mono">RG-RET-010</td><td>Contrôle applicatif sous verrou de la vente ; aucun UPDATE ni DELETE sur AjustementCreance</td></tr></tbody></table></div></section><section id="decisions"><h2>Décisions de modélisation</h2><p>M-01 à M-12 sont validées ; M-13 à M-18 découlent des décisions Q1 à Q14 de l’audit, validées ; M-19 à M-21 découlent des décisions D-31 à D-34 de la V1.3. M-17 est retirée. Chaque décision indique l’alternative écartée.</p><div class="table-wrap"><table><thead><tr><th scope="col">N°</th><th scope="col">Décision</th><th scope="col">Raison</th><th scope="col">Alternative écartée</th></tr></thead><tbody><tr><td class="mono">M-01</td><td>Une seule classe CreditClient, de type AVANCE ou AVOIR_RETOUR</td><td>Même usage dans les deux cas (appliqué à une vente ou remboursé) : un seul circuit à tester</td><td>Deux classes séparées</td></tr><tr><td class="mono">M-02</td><td>StockDepot est une projection (physique, réservé, en contrôle, bloqué, CUMP) mise à jour dans la même transaction que le mouvement</td><td>Lecture rapide et contraintes CHECK possibles ; MouvementStock reste la source de vérité</td><td>Calculer à la volée depuis les mouvements (plus lent, aucune contrainte en base)</td></tr><tr><td class="mono">M-03</td><td>Un mouvement porte trois deltas : physique, en contrôle, bloqué</td><td>Les passages du contrôle vers vendable ou bloqué sont tracés sans toucher le physique</td><td>Se limiter au type de mouvement</td></tr><tr><td class="mono">M-04</td><td>Le tarif est versionné par date d’effet dans TarifProduit</td><td>Le prix applicable est le dernier tarif dont la date d’effet précède la validation ; pas de table de programmation séparée</td><td>Table dédiée de prix programmés</td></tr><tr><td class="mono">M-05</td><td>L’identité du client ou du fournisseur est copiée en colonnes sur chaque document (nomClientCopie…)</td><td>Respecte RG-GEN-003 sans table d’instantanés supplémentaire</td><td>Table d’instantanés</td></tr><tr><td class="mono">M-06</td><td>La facture est une classe distincte de la vente (type FACTURE ou AVOIR)</td><td>Porte son propre numéro et permet d’émettre des avoirs et des duplicatas sans toucher la vente ; une référence fiscale pourra s’y ajouter par colonnes (V1.3)</td><td>La vente comme seul document, sans avoir ni numéro de facture propre</td></tr><tr><td class="mono">M-07</td><td>Pas de classe Lot en V1</td><td>RG-STK-013 est retiré en V1.3, lots et FEFO sont reportés ; une référence facultative de lot pourra s’ajouter au mouvement</td><td>Créer LotStock dès maintenant</td></tr><tr><td class="mono">M-08</td><td>Références polymorphes (typeObjet, idObjet) pour l’audit, les pièces jointes, les notifications, les autorisations et la source des mouvements</td><td>Évite des dizaines de clés étrangères ; les liens métier forts restent de vraies clés étrangères</td><td>Tables de liaison par type d’objet</td></tr><tr><td class="mono">M-09</td><td>Pas d’héritage JPA : types et statuts par énumérations</td><td>Schéma SQL lisible et migrations simples</td><td>Héritage JOINED</td></tr><tr><td class="mono">M-10</td><td>L’état de réception d’un achat est calculé, jamais saisi</td><td>Évite une incohérence avec les quantités reçues</td><td>Statut stocké et synchronisé</td></tr><tr><td class="mono">M-11</td><td>La TVA est hors V1, pour les achats comme pour les ventes (V1.3)</td><td>Pas de comptabilité en V1 ; un seul montant net par ligne et par document</td><td>Modéliser la TVA déductible dès maintenant</td></tr><tr><td class="mono">M-12</td><td>Aucune colonne entreprise_id dans les tables métier</td><td>Décision D-13 : une seule entreprise par base ; les UUID v7 et les événements préparent la consolidation en ligne</td><td>L’ajouter à chaque classe métier</td></tr><tr><td class="mono">M-13</td><td>StockDepot porte valeurStock en plus du CUMP ; le CUMP en est dérivé</td><td>Évite la dérive d’arrondi et rend vérifiable que transferts et retours ne créent ni ne détruisent de valeur</td><td>CUMP seul, arrondi à 4 décimales</td></tr><tr><td class="mono">M-14</td><td>Une classe DesaffectationReservation trace chaque réduction de réservation</td><td>Q2 : la désaffectation guidée doit laisser une trace consultable</td><td>Se limiter au journal d’audit</td></tr><tr><td class="mono">M-15</td><td>Une classe ClotureResteALivrer matérialise la clôture du reste à livrer</td><td>Q3 : opération distincte de l’annulation, avec avoir et autorisation</td><td>Un simple statut sur la vente</td></tr><tr><td class="mono">M-16</td><td>SoldeInitial peut être soldé comme une vente (affectation de paiement)</td><td>Q11 : reprise des créances et dettes existantes sans fausser le chiffre d’affaires</td><td>Ventes d’ouverture fictives</td></tr><tr><td class="mono">M-17</td><td>Retirée en V1.3 : taux de TVA versionné (TauxTvaProduit)</td><td>TVA hors périmètre (D-31) ; l’identifiant n’est pas réutilisé</td><td>Sans objet</td></tr><tr><td class="mono">M-18</td><td>PaiementClient distingue montant reçu, rendu et imputé</td><td>AN-11 : la caisse enregistre reçu moins rendu, sans avance fictive</td><td>Un seul montant</td></tr><tr><td class="mono">M-19</td><td>AjustementCreance matérialise toute réduction de créance (retour accepté, clôture du reste à livrer)</td><td>Sans elle, le solde d’une vente (dû − affectations) devient faux après un retour ; une seule source pour calculer les tranches</td><td>Recalculer le dû à la volée depuis les retours et les clôtures</td></tr><tr><td class="mono">M-20</td><td>AutorisationSurPlace est une trace immuable sans statut ; les identifiants de l’approbateur voyagent dans la requête de l’opération</td><td>Liaison à l’opération et usage unique par construction ; aucune expiration à gérer</td><td>Cycle de vie complet (demande, accord, consommation, expiration)</td></tr><tr><td class="mono">M-21</td><td>Le statut d’une tranche est calculé en cumulant les paiements de la vente ; aucun lien entre paiement et tranche</td><td>Évite les réaffectations quand un retour réduit le dû ; moins de tables et de contrôles</td><td>Affecter chaque paiement à une tranche</td></tr></tbody></table></div><p style="margin-top:24px">Les schémas intègrent les décisions Q1 à Q14 et D-31 à D-34. Prochaine étape : le modèle physique (jalon J1) à partir de la spécification V1.3.</p></section></main>
+
+
+<!--claude-mermaid-runtime-begin:3477-->
+<style>.mermaid-diagram{margin-block:4px}.mermaid-diagram svg{display:block;margin:0 auto;max-width:100%;height:auto}</style>
+<script src="/_runtime/mermaid-11.16.1.min.js"></script>
+<script>(function(){
+var CFG={"palettes":{"light":{"surface":"#f4efe4","text":"#42392e","line":"#8a7f6d","border":"#7a6c52","bg":"#fffdf8"},"dark":{"surface":"#262b34","text":"#f2f3f5","line":"#a8adb8","border":"#9aa4b8","bg":"#1f232b"}}};
+if(typeof mermaid==='undefined')return;
+var pres=Array.prototype.slice.call(document.querySelectorAll('pre.mermaid')).filter(function(p){if(p.hasAttribute('data-claude-mermaid-claimed'))return false;p.setAttribute('data-claude-mermaid-claimed','1');return true;});
+if(!pres.length)return;
+var mq=window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)'):null;
+var root=document.documentElement;
+var items=pres.map(function(pre){
+var mount=document.createElement('div');mount.className='mermaid-diagram';
+return {pre:pre,mount:mount,src:pre.textContent||''};
+});
+var seq=0;
+var renderGen=0;
+var lastKey='';
+function pageBg(fallback){
+var els=[document.body,document.documentElement];
+for(var i=0;i<els.length;i++){
+var c=els[i]&&getComputedStyle(els[i]).backgroundColor;
+if(c&&c!=='transparent'&&c!=='rgba(0, 0, 0, 0)')return c;
+}
+return fallback;
+}
+function render(){
+var theme=root.getAttribute('data-theme');
+var dark=theme==='dark'||(!!(mq&&mq.matches)&&theme!=='light');
+var pal=dark?CFG.palettes.dark:CFG.palettes.light;
+var bg=pageBg(pal.bg);
+var key=(dark?'d':'l')+'|'+bg;
+if(key===lastKey)return;
+lastKey=key;
+var gen=++renderGen;
+var font=getComputedStyle(document.body).fontFamily||'sans-serif';
+var nat={useMaxWidth:false};
+mermaid.initialize({
+startOnLoad:false,securityLevel:'strict',theme:'base',
+flowchart:nat,sequence:nat,er:nat,state:nat,class:nat,pie:nat,
+gantt:nat,journey:nat,timeline:nat,gitGraph:nat,mindmap:nat,xyChart:nat,
+quadrantChart:nat,sankey:nat,c4:nat,requirement:nat,block:nat,
+packet:nat,kanban:nat,architecture:nat,radar:nat,
+themeVariables:{background:bg,mainBkg:pal.surface,primaryColor:pal.surface,
+primaryTextColor:pal.text,lineColor:pal.line,primaryBorderColor:pal.border,
+nodeBorder:pal.border,clusterBorder:pal.border,edgeLabelBackground:bg,
+clusterBkg:'rgba(127,127,127,0.07)',titleColor:pal.text,
+darkMode:dark,rowOdd:bg,rowEven:'rgba(127,127,127,0.07)',
+attributeBackgroundColorOdd:bg,attributeBackgroundColorEven:'rgba(127,127,127,0.07)',
+fontSize:'16px',fontFamily:font},
+themeCSS:'.node rect, .node circle, .node polygon, .node path, .cluster rect { stroke-width: 2px; }'
+});
+items.forEach(function(it){
+var id='claude-mermaid-'+seq++;
+mermaid.render(id,it.src).then(function(r){
+if(gen!==renderGen)return;
+var prev=it.pre.previousElementSibling;
+if(prev&&prev.className==='mermaid-diagram'&&prev!==it.mount)return;
+it.mount.innerHTML=r.svg;
+if(!it.mount.parentNode)it.pre.parentNode.insertBefore(it.mount,it.pre);
+it.pre.style.display='none';
+},function(){
+var scratch=document.getElementById(id);
+if(scratch)scratch.parentNode.removeChild(scratch);
+scratch=document.getElementById('d'+id);
+if(scratch)scratch.parentNode.removeChild(scratch);
+if(gen!==renderGen)return;
+if(it.mount.parentNode)it.mount.parentNode.removeChild(it.mount);
+it.pre.style.display='';
+});
+});
+}
+render();
+if(mq&&mq.addEventListener)mq.addEventListener('change',render);
+if(typeof MutationObserver!=='undefined')new MutationObserver(render).observe(root,{attributes:true,attributeFilter:['data-theme']});
+})();</script>
+<!--claude-mermaid-runtime-end-->
+</body></html>

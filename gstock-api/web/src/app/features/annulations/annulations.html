@@ -1,0 +1,86 @@
+<app-page-header
+  titre="Annulations et clôtures"
+  sousTitre="Ces opérations sont irréversibles : elles exigent un motif et une autorisation portée par une autre personne."
+/>
+
+@if (erreur()) {
+  <p class="gst-alerte gst-alerte--erreur mb-6" role="alert">{{ erreur() }}</p>
+}
+
+@if (ventes().length === 0) {
+  <div class="gst-surface p-6"><app-etat-vide message="Aucune vente validée n'est disponible." /></div>
+} @else {
+  <section class="gst-surface mb-6 p-6">
+    <label class="gst-label" for="annulation-vente">Vente concernée</label>
+    <select id="annulation-vente" class="gst-champ mt-2" [value]="venteId()"
+      (change)="choisirVente($any($event.target).value)">
+      <option value="">— Choisir une vente validée —</option>
+      @for (vente of ventes(); track vente.id) {
+        <option [value]="vente.id">{{ vente.numero ?? vente.id }} — {{ vente.total }} FCFA</option>
+      }
+    </select>
+  </section>
+
+  <div class="grid gap-6 lg:grid-cols-2">
+    <section class="gst-surface p-6">
+      <h2 class="gst-section-titre">Annuler la vente</h2>
+      <p class="gst-aide">Interdit dès qu'une livraison nette existe. Les paiements déjà reçus sont remboursés et un avoir est émis.</p>
+      <div class="mt-5">
+        <label class="gst-label" for="annulation-motif">Motif de l'annulation</label>
+        <input id="annulation-motif" class="gst-champ mt-2" type="text" [value]="motif()"
+          (input)="motif.set($any($event.target).value)" placeholder="Erreur de saisie, client rétracté…" />
+      </div>
+      <button type="button" class="gst-bouton gst-bouton-danger mt-5" [disabled]="!venteId()" (click)="annuler()">
+        Annuler la vente
+      </button>
+      @if (annulation(); as annulation) {
+        <div class="gst-alerte gst-alerte--succes mt-5" role="status">
+          <div class="flex flex-wrap items-center gap-2">
+            <p class="font-semibold">Avoir {{ annulation.avoirNumero }}</p>
+            <app-badge [statut]="annulation.statut" />
+          </div>
+          <p class="mt-1 text-sm">Montant remboursé : {{ annulation.montantRembourse }} FCFA</p>
+        </div>
+      }
+    </section>
+
+    <section class="gst-surface p-6">
+      <h2 class="gst-section-titre">Clôturer le reste à livrer</h2>
+      <p class="gst-aide">Libère la réservation residuelle, réduit la créance et émet un avoir, sans annuler la vente.</p>
+      <div class="mt-5">
+        <label class="gst-label" for="cloture-motif">Motif de la clôture</label>
+        <input id="cloture-motif" class="gst-champ mt-2" type="text" [value]="motifCloture()"
+          (input)="motifCloture.set($any($event.target).value)" placeholder="Reste non livré accepté par le client…" />
+      </div>
+      <button type="button" class="gst-bouton gst-bouton-secondaire mt-5" [disabled]="!venteId()" (click)="cloturer()">
+        Clôturer le reste
+      </button>
+      @if (cloture(); as cloture) {
+        <div class="gst-alerte gst-alerte--succes mt-5" role="status">
+          <div class="flex flex-wrap items-center gap-2">
+            <p class="font-semibold">Reste clôturé · avoir {{ cloture.avoirNumero }}</p>
+            <app-badge statut="CLOTUREE" />
+          </div>
+          <p class="mt-1 text-sm">Quantité : {{ cloture.quantiteCloturee }} · réduction : {{ cloture.reductionCreance }} FCFA</p>
+        </div>
+      }
+    </section>
+  </div>
+
+  <section class="gst-surface mt-6 p-6">
+    <h2 class="gst-section-titre">Autorisation sur place</h2>
+    <p class="gst-aide">Obligatoire pour ces deux opérations. L'approbateur doit être distinct de l'opérateur et habilité.</p>
+    <div class="mt-5 grid gap-4 sm:grid-cols-2">
+      <div>
+        <label class="gst-label" for="annulation-approbateur">Identifiant de l'approbateur</label>
+        <input id="annulation-approbateur" class="gst-champ mt-2" type="text" [value]="approbateurId()"
+          (input)="approbateurId.set($any($event.target).value)" />
+      </div>
+      <div>
+        <label class="gst-label" for="annulation-autorisation">Motif de l'autorisation</label>
+        <input id="annulation-autorisation" class="gst-champ mt-2" type="text" [value]="motifAutorisation()"
+          (input)="motifAutorisation.set($any($event.target).value)" />
+      </div>
+    </div>
+  </section>
+}

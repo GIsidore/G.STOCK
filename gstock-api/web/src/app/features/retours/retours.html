@@ -1,0 +1,68 @@
+<div class="mx-auto max-w-5xl">
+  <h1 class="gst-titre-page">Retours clients</h1>
+  <p class="gst-sous-titre">
+    Le bien revenu est contrôlé ; l'avoir réduit la créance et ouvre un crédit client.
+  </p>
+
+  @if (erreur()) {
+    <p class="gst-alerte gst-alerte--erreur mt-6" role="alert">{{ erreur() }}</p>
+  }
+
+  <div class="gst-surface mt-6 p-6">
+    <label class="gst-label" for="retour-vente">Vente concernée</label>
+    <select id="retour-vente" [value]="venteId()" (change)="choisirVente($any($event.target).value)"
+      class="gst-champ mt-2">
+      <option value="">— Choisir une vente validée —</option>
+      @for (vente of ventes(); track vente.id) {
+        <option [value]="vente.id">{{ vente.numero ?? vente.id }} — {{ vente.total }} FCFA</option>
+      }
+    </select>
+
+    @if (lignes().length > 0) {
+      <h2 class="mt-6 text-sm font-semibold uppercase tracking-wide text-slate-500">Lignes facturées</h2>
+      <div class="mt-3 space-y-3">
+        @for (ligne of lignes(); track ligne.id) {
+          <div class="flex flex-wrap items-center gap-4 rounded-xl border border-slate-200 p-4">
+            <div class="min-w-48 flex-1">
+              <p class="text-sm font-medium text-slate-800">{{ ligne.produitId }}</p>
+              <p class="text-xs text-slate-500">Vendu {{ ligne.quantiteBase }} · livré {{ ligne.quantiteLivree }} · net {{ ligne.net }} FCFA</p>
+            </div>
+            <div>
+              <label class="gst-label" [for]="'retour-' + ligne.id">Quantité retournée</label>
+              <input [id]="'retour-' + ligne.id" type="number" min="0.001" step="0.001"
+                [value]="quantites()[ligne.id] ?? ''" (input)="quantite(ligne.id, $any($event.target).value)"
+                class="mt-2 w-32 rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="mt-6 grid gap-4 sm:grid-cols-2">
+        <div>
+          <label class="gst-label" for="retour-decision">Décision sur le bien</label>
+          <select id="retour-decision" [value]="decision()" (change)="decision.set($any($event.target).value)"
+            class="gst-champ mt-2">
+            @for (choix of decisions; track choix.code) { <option [value]="choix.code">{{ choix.libelle }}</option> }
+          </select>
+        </div>
+        <div>
+          <label class="gst-label" for="retour-motif">Motif (si décision déclassée)</label>
+          <input id="retour-motif" type="text" [value]="motif()" (input)="motif.set($any($event.target).value)"
+            class="gst-champ mt-2" />
+        </div>
+      </div>
+      <button type="button" (click)="enregistrer()"
+        class="mt-6 gst-bouton gst-bouton-succes">
+        Accepter le retour
+      </button>
+    }
+  </div>
+
+  @if (retour(); as r) {
+    <div class="mt-6 rounded-2xl border border-teal-200 bg-teal-50 p-6 text-sm text-teal-900" role="status">
+      <h2 class="font-semibold">Retour {{ r.numero }} accepté</h2>
+      <p class="mt-3">Valeur : {{ r.valeur }} FCFA · réduction de créance : {{ r.reductionCreance }} FCFA</p>
+      <p>Crédit client : {{ r.creditMontant }} FCFA · avoir {{ r.avoirNumero }}</p>
+    </div>
+  }
+</div>

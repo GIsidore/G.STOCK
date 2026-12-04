@@ -1,0 +1,128 @@
+<app-page-header
+  titre="Livraisons"
+  sousTitre="La sortie de stock a lieu uniquement à la livraison. Les quantités sont relues ligne par ligne avant enregistrement."
+/>
+
+@if (erreur()) {
+  <p class="gst-alerte gst-alerte--erreur mb-6" role="alert">{{ erreur() }}</p>
+}
+
+@if (ventes().length === 0) {
+  <div class="gst-surface p-6"><app-etat-vide message="Aucune vente validée n'est disponible pour une livraison." /></div>
+} @else {
+  <section class="gst-surface mb-6 p-6">
+    <div class="flex items-center gap-2">
+      <span class="gst-etape"><span>1</span></span>
+      <h2 class="gst-section-titre">Vente à livrer</h2>
+    </div>
+    <div class="mt-5 max-w-xl">
+      <label class="gst-label" for="livraison-vente">Vente validée</label>
+      <select id="livraison-vente" class="gst-champ mt-2" [value]="venteId()"
+        (change)="choisirVente($any($event.target).value)">
+        <option value="">— Choisir une vente —</option>
+        @for (vente of ventes(); track vente.id) {
+          <option [value]="vente.id">{{ vente.numero ?? vente.id }} — {{ vente.total }} FCFA</option>
+        }
+      </select>
+    </div>
+
+    @if (lignes().length > 0) {
+      <div class="mt-6">
+        <p class="gst-legende">Lignes facturées et reste à livrer</p>
+        <div class="mt-3 space-y-2">
+          @for (ligne of lignes(); track ligne.id) {
+            <div class="flex flex-wrap items-end gap-4 rounded-xl border p-4" style="border-color: var(--gst-bordure)">
+              <div class="min-w-48 flex-1">
+                <p class="text-sm font-semibold">{{ ligne.produitId }}</p>
+                <p class="gst-aide">Dépôt {{ ligne.depotId }} · facturé {{ ligne.quantiteBase }} · déjà livré {{ ligne.quantiteLivree }} · reste {{ restant(ligne) }}</p>
+              </div>
+              <div class="w-36">
+                <label class="gst-label" [for]="'livraison-' + ligne.id">Quantité livrée</label>
+                <input [id]="'livraison-' + ligne.id" class="gst-champ mt-2" type="number" min="0" step="0.001"
+                  [value]="quantites()[ligne.id] ?? ''" (input)="quantite(ligne.id, $any($event.target).value)" />
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    } @else if (venteId()) {
+      <div class="mt-6"><app-etat-vide message="Aucune ligne facturée n'est disponible pour cette vente." /></div>
+    }
+  </section>
+
+  <section class="gst-surface p-6">
+    <div class="flex items-center gap-2">
+      <span class="gst-etape"><span>2</span></span>
+      <h2 class="gst-section-titre">Détails de la livraison</h2>
+    </div>
+    <div class="mt-5 grid gap-4 sm:grid-cols-3">
+      <div>
+        <label class="gst-label" for="livraison-adresse">Adresse</label>
+        <input id="livraison-adresse" class="gst-champ mt-2" type="text" [value]="adresse()"
+          (input)="adresse.set($any($event.target).value)" />
+      </div>
+      <div>
+        <label class="gst-label" for="livraison-contact">Contact</label>
+        <input id="livraison-contact" class="gst-champ mt-2" type="text" [value]="contact()"
+          (input)="contact.set($any($event.target).value)" />
+      </div>
+      <div>
+        <label class="gst-label" for="livraison-livreur">Livreur</label>
+        <input id="livraison-livreur" class="gst-champ mt-2" type="text" [value]="livreur()"
+          (input)="livreur.set($any($event.target).value)" />
+      </div>
+      <div class="sm:col-span-3">
+        <label class="gst-label" for="livraison-motif">Motif (facultatif)</label>
+        <input id="livraison-motif" class="gst-champ mt-2" type="text" [value]="motif()"
+          (input)="motif.set($any($event.target).value)" />
+      </div>
+    </div>
+
+    <details class="mt-5 rounded-xl border p-4" style="border-color: var(--gst-bordure)">
+      <summary class="cursor-pointer text-sm font-semibold text-marine-800">Dérogation de crédit (approbation distincte)</summary>
+      <p class="gst-aide">À remplir uniquement si le crédit ou l'acompte bloque la livraison. L'approbateur doit être habilité.</p>
+      <div class="mt-4 grid gap-4 sm:grid-cols-2">
+        <div>
+          <label class="gst-label" for="livraison-approbateur">Identifiant de l'approbateur</label>
+          <input id="livraison-approbateur" class="gst-champ mt-2" type="text" [value]="approbateurId()"
+            (input)="approbateurId.set($any($event.target).value)" />
+        </div>
+        <div>
+          <label class="gst-label" for="livraison-autorisation">Motif de l'autorisation</label>
+          <input id="livraison-autorisation" class="gst-champ mt-2" type="text" [value]="motifAutorisation()"
+            (input)="motifAutorisation.set($any($event.target).value)" />
+        </div>
+      </div>
+    </details>
+
+    <div class="mt-6 flex flex-wrap gap-2">
+      <button type="button" class="gst-bouton gst-bouton-primaire" [disabled]="enCours()" (click)="livrer()">
+        {{ enCours() ? 'Enregistrement…' : 'Enregistrer la livraison' }}
+      </button>
+      <button type="button" class="gst-bouton gst-bouton-secondaire" [disabled]="!livraison()?.numero" (click)="imprimer()">
+        Imprimer le bon
+      </button>
+    </div>
+  </section>
+}
+
+@if (livraison(); as livraison) {
+  <div class="gst-alerte gst-alerte--succes mt-6" role="status">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <p class="font-semibold">Livraison {{ livraison.numero ?? livraison.id }} enregistrée</p>
+      <app-badge statut="VALIDEE" />
+    </div>
+    <p class="mt-2 text-sm">La réservation est libérée et le stock physiquement sorti.</p>
+  </div>
+}
+
+@if (document(); as document) {
+  <div class="gst-surface mt-6 p-6">
+    <h2 class="gst-section-titre">Aperçu du document</h2>
+    <div class="mt-4 flex flex-wrap items-center gap-3">
+      <span class="text-sm font-semibold">{{ document.numero }}</span>
+      @if (document.duplicata) { <app-badge statut="DUPLICATA" /> } @else { <app-badge statut="VALIDEE" /> }
+    </div>
+    <p class="gst-aide mt-3">{{ document.mention }}</p>
+  </div>
+}

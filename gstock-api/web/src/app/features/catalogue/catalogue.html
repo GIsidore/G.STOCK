@@ -1,0 +1,119 @@
+<div class="mx-auto max-w-6xl">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h1 class="gst-titre-page">Catalogue</h1>
+      <p class="gst-sous-titre">Produits et prix enregistrés dans le référentiel.</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <button type="button" class="gst-bouton gst-bouton-primaire" (click)="ouvrirCreation()">
+        {{ creationOuverte() ? 'Fermer le formulaire' : '+ Nouveau produit' }}
+      </button>
+      <button type="button" class="gst-bouton gst-bouton-secondaire" (click)="charger()">Actualiser</button>
+    </div>
+  </div>
+
+  @if (erreur()) {
+    <p class="gst-alerte gst-alerte--erreur mt-6" role="alert">{{ erreur() }}</p>
+  }
+  @if (succes(); as message) {
+    <p class="gst-alerte gst-alerte--succes mt-6" role="status">{{ message }}</p>
+  }
+
+  @if (creationOuverte()) {
+    <section class="gst-surface mt-6 p-6">
+      <h2 class="gst-section-titre">Nouveau produit</h2>
+      <p class="gst-aide">Le produit créé apparaît aussitôt dans la liste et peut être choisi lors d'une vente.</p>
+      <form class="mt-5 grid gap-4 sm:grid-cols-2" (submit)="$event.preventDefault(); creerProduit()">
+        <div>
+          <label class="gst-label" for="produit-code">Code unique</label>
+          <input id="produit-code" class="gst-champ mt-2" type="text" [value]="nouveauCode()"
+            (input)="nouveauCode.set($any($event.target).value)" placeholder="P-001" />
+        </div>
+        <div>
+          <label class="gst-label" for="produit-nom">Désignation</label>
+          <input id="produit-nom" class="gst-champ mt-2" type="text" [value]="nouveauNom()"
+            (input)="nouveauNom.set($any($event.target).value)" placeholder="Cahier A4" />
+        </div>
+        <div>
+          <label class="gst-label" for="produit-type">Type</label>
+          <select id="produit-type" class="gst-champ mt-2" [value]="nouveauType()"
+            (change)="nouveauType.set($any($event.target).value)">
+            <option value="STOCKABLE">Stockable</option>
+            <option value="SERVICE">Service (sans stock)</option>
+          </select>
+        </div>
+        <div>
+          <label class="gst-label" for="produit-prix">Prix standard (FCFA entiers)</label>
+          <input id="produit-prix" class="gst-champ mt-2" type="number" min="0" step="1"
+            [value]="nouveauPrix()" (input)="nouveauPrix.set($any($event.target).value)" />
+        </div>
+        <div>
+          <label class="gst-label" for="produit-categorie">Catégorie</label>
+          <select id="produit-categorie" class="gst-champ mt-2" [value]="categorieId()"
+            (change)="categorieId.set($any($event.target).value)">
+            <option value="">— Choisir une catégorie —</option>
+            @for (categorie of categories(); track categorie.id) {
+              <option [value]="categorie.id">{{ categorie.nom }}</option>
+            }
+          </select>
+        </div>
+        <div>
+          <label class="gst-label" for="produit-unite">Unité de mesure</label>
+          <select id="produit-unite" class="gst-champ mt-2" [value]="uniteId()"
+            (change)="uniteId.set($any($event.target).value)">
+            <option value="">— Choisir une unité —</option>
+            @for (unite of unites(); track unite.id) {
+              <option [value]="unite.id">{{ unite.libelle }} ({{ unite.code }})</option>
+            }
+          </select>
+        </div>
+        <div class="sm:col-span-2">
+          <button type="submit" class="gst-bouton gst-bouton-succes">Enregistrer le produit</button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <div class="mt-6 rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <div class="border-b border-slate-200 p-4">
+      <label class="gst-label" for="recherche-produit">
+        Rechercher un produit
+      </label>
+      <input id="recherche-produit" type="search" [value]="recherche()" (input)="recherche.set($any($event.target).value)"
+        placeholder="Nom ou code" class="gst-champ mt-2 focus:border-marine-500 focus:outline-none" />
+    </div>
+
+    @if (charged() && visibles().length === 0) {
+      <p class="p-8 text-center text-sm text-slate-500">Aucun produit ne correspond à cette recherche.</p>
+    } @else {
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[640px] text-left text-sm">
+          <thead class="bg-slate-50 gst-legende">
+            <tr>
+              <th class="px-4 py-3">Code</th>
+              <th class="px-4 py-3">Désignation</th>
+              <th class="px-4 py-3">Type</th>
+              <th class="px-4 py-3 text-right">Prix standard</th>
+              <th class="px-4 py-3">État</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            @for (produit of visibles(); track produit.id) {
+              <tr>
+                <td class="px-4 py-3 font-mono text-xs text-slate-500">{{ produit.code }}</td>
+                <td class="px-4 py-3 font-medium text-slate-800">{{ produit.nom }}</td>
+                <td class="px-4 py-3 text-slate-600">{{ produit.type === 'STOCKABLE' ? 'Stockable' : 'Service' }}</td>
+                <td class="px-4 py-3 text-right tabular-nums text-slate-800">{{ prix(produit) }}</td>
+                <td class="px-4 py-3">
+                  <span class="rounded-full px-2 py-1 text-xs" [class]="produit.actif ? 'bg-teal-50 text-teal-800' : 'bg-slate-100 text-slate-600'">
+                    {{ produit.actif ? 'Actif' : 'Inactif' }}
+                  </span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</div>

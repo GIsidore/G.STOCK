@@ -1,0 +1,39 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.swp
+*.swo
+*~
+
+# Java / Maven
+gstock-api/target/
+gstock-api/.mvn/wrapper/maven-wrapper.jar
+*.class
+*.log
+*.ctxt
+
+# Node / Angular
+gstock-api/web/node_modules/
+gstock-api/web/dist/
+gstock-api/web/.angular/
+gstock-api/web/npm-debug.log*
+gstock-api/web/yarn-debug.log*
+gstock-api/web/yarn-error.log*
+gstock-api/web/pnpm-debug.log*
+
+# Env / secrets (ne jamais committer)
+gstock-api/.env
+.env
+*.env.local
+
+# OpenOffice lock
+.~lock.*#
+
+# Logs
+gstock-api/logs/*.log
+gstock-api/logs/*.log.gz

@@ -1,0 +1,118 @@
+<div class="grid min-h-screen lg:grid-cols-2">
+  <section class="hidden flex-col justify-between bg-marine-900 px-12 py-14 text-white lg:flex">
+    <div>
+      <div class="grid size-12 place-items-center rounded-2xl bg-white/10 text-lg font-bold">GS</div>
+      <h1 class="mt-12 text-4xl font-semibold tracking-tight">G.STOCK</h1>
+      <p class="mt-3 max-w-sm text-lg text-marine-100">
+        La gestion commerciale et de stock de l'entreprise, sur le réseau local.
+      </p>
+    </div>
+
+    <ul class="space-y-4 text-sm text-marine-100">
+      <li class="flex items-center gap-3">
+        <span class="size-1.5 rounded-full bg-teal-300"></span>
+        Montants en FCFA entiers, sans décimale
+      </li>
+      <li class="flex items-center gap-3">
+        <span class="size-1.5 rounded-full bg-teal-300"></span>
+        Chaque mouvement de stock est tracé et justifié
+      </li>
+      <li class="flex items-center gap-3">
+        <span class="size-1.5 rounded-full bg-teal-300"></span>
+        Document de gestion, non fiscal
+      </li>
+    </ul>
+
+    <p class="text-xs text-marine-200">Application de gestion · poste sur le réseau local</p>
+  </section>
+
+  <main class="flex items-center justify-center px-5 py-12 sm:px-10">
+    <div class="w-full max-w-md">
+      <div class="mb-8 lg:hidden">
+        <p class="text-2xl font-bold tracking-tight text-marine-900">G.STOCK</p>
+        <p class="text-sm text-slate-500">Gestion commerciale et de stock</p>
+      </div>
+
+      <div class="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm sm:p-10">
+        <h2 class="text-2xl font-semibold tracking-tight text-slate-900">Connexion</h2>
+        <p class="mt-2 text-sm text-slate-500">Saisissez vos identifiants pour accéder à l'application.</p>
+
+        @if (messageErreur()) {
+          <div class="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800" role="alert">
+            <p class="font-medium">{{ messageErreur() }}</p>
+            @if (verrouille()) {
+              <p class="mt-1">Réessayez après le délai de verrouillage.</p>
+            }
+            @if (conseil()) {
+              <p class="mt-1">{{ conseil() }}</p>
+            }
+            @if (champs().length) {
+              <ul class="mt-2 list-inside list-disc space-y-1">
+                @for (champ of champs(); track champ.champ) {
+                  <li>{{ champ.message }}</li>
+                }
+              </ul>
+            }
+            @if (erreur()?.correlationId) {
+              <p class="mt-2 break-all text-xs text-red-700/70">
+                Référence d'incident : {{ erreur()?.correlationId }}
+              </p>
+            }
+          </div>
+        }
+
+        <form class="mt-8 space-y-5" (ngSubmit)="soumettre()">
+          <div>
+            <label for="identifiant" class="block text-sm font-medium text-slate-700">Identifiant</label>
+            <input
+              id="identifiant"
+              name="identifiant"
+              type="text"
+              required
+              maxlength="100"
+              autocomplete="username"
+              [ngModel]="identifiant()"
+              (ngModelChange)="identifiant.set($event)"
+              class="mt-2 block w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm shadow-sm placeholder:text-slate-400 focus:border-teal-600"
+              placeholder="Votre identifiant"
+            />
+          </div>
+
+          <div>
+            <label for="mot-de-passe" class="block text-sm font-medium text-slate-700">Mot de passe</label>
+            <input
+              id="mot-de-passe"
+              name="motDePasse"
+              type="password"
+              required
+              maxlength="200"
+              autocomplete="current-password"
+              [ngModel]="motDePasse()"
+              (ngModelChange)="motDePasse.set($event)"
+              class="mt-2 block w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm shadow-sm focus:border-teal-600"
+              placeholder="Votre mot de passe"
+            />
+          </div>
+
+          <button
+            type="submit"
+            [disabled]="enCours()"
+            class="flex w-full items-center justify-center gap-2 rounded-xl bg-marine-800 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-marine-900 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            @if (enCours()) {
+              Connexion en cours…
+            } @else {
+              Se connecter
+              <app-icon nom="fleche" class="size-4" />
+            }
+          </button>
+        </form>
+
+        <p class="mt-6 text-xs leading-relaxed text-slate-400">
+          En cas de difficulté, contactez le responsable de l'installation et communiquez la référence
+          d'incident affichée.
+        </p>
+      </div>
+    </div>
+  </main>
+</div>

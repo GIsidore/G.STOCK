@@ -1,0 +1,27 @@
+<section class="gst-surface p-5 sm:p-6" [attr.aria-label]="titre()">
+  <h2 class="gst-section-titre">{{ titre() }}</h2>
+
+  <div class="mt-5 flex flex-col items-center gap-6 sm:flex-row sm:items-start">
+    <div class="gst-camembert size-40 shrink-0" [style.background]="fond()" role="img"
+      [attr.aria-label]="vide() ? titre() + ' : aucun stock valorisé' : titre() + ' : ' + description()">
+      <span class="gst-camembert-creuse"></span>
+    </div>
+    @if (vide()) {
+      <p class="gst-aide">Aucun stock valorisé n’est disponible dans votre périmètre.</p>
+    } @else {
+      <ul class="w-full space-y-2">
+        @for (part of parts(); track part.libelle) {
+          <li class="gst-ligne">
+            <span class="flex min-w-0 items-center gap-2">
+              <span class="size-3 shrink-0 rounded-full" [style.background]="part.couleur"></span>
+              <span class="truncate text-sm">{{ part.libelle }}</span>
+            </span>
+            <span class="gst-valeur text-sm">
+              {{ formater(part.valeur) }} FCFA · {{ pourcentage(part) }} %
+            </span>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+</section>

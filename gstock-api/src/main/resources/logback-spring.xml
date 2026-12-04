@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  RG-EXP-007 : journaux techniques distincts du journal d'audit (journal_audit en base).
+  Rotation quotidienne, 90 jours conserves, 100 Mo par fichier. Aucun motif de journal
+  n'inclut les jetons ni les mots de passe : les requetes ne sont pas loguees.
+-->
+<configuration>
+  <property name="CHEMIN" value="${GSTOCK_LOG_DIR:-./logs}"/>
+  <property name="MOTIF" value="%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %-5level [%thread] %logger{36} - %msg%n"/>
+
+  <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+    <encoder><pattern>${MOTIF}</pattern></encoder>
+  </appender>
+
+  <appender name="TECHNIQUE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+    <file>${CHEMIN}/gstock-technique.log</file>
+    <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+      <fileNamePattern>${CHEMIN}/gstock-technique.%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
+      <maxHistory>90</maxHistory>
+      <timeBasedFileNamingAndTriggeringPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP">
+        <maxFileSize>100MB</maxFileSize>
+      </timeBasedFileNamingAndTriggeringPolicy>
+    </rollingPolicy>
+    <encoder><pattern>${MOTIF}</pattern></encoder>
+  </appender>
+
+  <appender name="SECURITE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+    <file>${CHEMIN}/gstock-securite.log</file>
+    <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+      <fileNamePattern>${CHEMIN}/gstock-securite.%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
+      <maxHistory>90</maxHistory>
+      <timeBasedFileNamingAndTriggeringPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP">
+        <maxFileSize>100MB</maxFileSize>
+      </timeBasedFileNamingAndTriggeringPolicy>
+    </rollingPolicy>
+    <encoder><pattern>${MOTIF}</pattern></encoder>
+  </appender>
+
+  <appender name="AUDIT" class="ch.qos.logback.core.rolling.RollingFileAppender">
+    <file>${CHEMIN}/gstock-audit-technique.log</file>
+    <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+      <fileNamePattern>${CHEMIN}/gstock-audit-technique.%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
+      <maxHistory>90</maxHistory>
+      <timeBasedFileNamingAndTriggeringPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP">
+        <maxFileSize>100MB</maxFileSize>
+      </timeBasedFileNamingAndTriggeringPolicy>
+    </rollingPolicy>
+    <encoder><pattern>${MOTIF}</pattern></encoder>
+  </appender>
+
+  <!-- Le journal d'audit metier reste en base : ce logger ne fait que tracer les echecs technique. -->
+  <logger name="com.gstock.api.commun.audit" level="INFO" additivity="false">
+    <appender-ref ref="AUDIT"/>
+  </logger>
+  <logger name="com.gstock.api.commun.autorisation" level="WARN" additivity="false">
+    <appender-ref ref="SECURITE"/>
+  </logger>
+  <logger name="org.springframework.security" level="WARN" additivity="false">
+    <appender-ref ref="SECURITE"/>
+  </logger>
+
+  <root level="INFO">
+    <appender-ref ref="CONSOLE"/>
+    <appender-ref ref="TECHNIQUE"/>
+  </root>
+</configuration>

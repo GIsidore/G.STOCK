@@ -1,0 +1,285 @@
+<header class="gst-surface mb-6 px-6 py-6 sm:px-8">
+  <p class="gst-legende">Administration</p>
+  <h1 class="gst-titre-page mt-2">
+    {{ sectionActive() ? titreSection() : 'Que souhaitez-vous faire ?' }}
+  </h1>
+  <p class="gst-sous-titre">
+    Choisissez une seule tâche à la fois. Le serveur vérifie chaque lecture et chaque écriture.
+  </p>
+</header>
+
+@if (erreurFormulaire()) {
+  <div class="gst-alerte gst-alerte--erreur mb-6" role="alert">{{ erreurFormulaire() }}</div>
+}
+
+@if (!sectionActive()) {
+  <section aria-labelledby="titre-taches">
+    <h2 id="titre-taches" class="gst-legende mb-3 px-1">Tâches disponibles</h2>
+    <div class="grid gap-4 sm:grid-cols-2">
+      @for (action of actions; track action.id) {
+        <button type="button" [attr.data-action]="action.id" (click)="ouvrir(action.id)"
+          class="gst-surface flex min-h-32 items-start gap-4 p-5 text-left transition-shadow hover:shadow-lg">
+          <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-teal-50 text-teal-700">
+            <app-icon [nom]="action.icone" />
+          </span>
+          <span class="min-w-0">
+            <span class="block text-base font-semibold text-marine-900">{{ action.titre }}</span>
+            <span class="gst-aide">{{ action.description }}</span>
+            <span class="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-teal-700">
+              Ouvrir <app-icon nom="fleche" class="size-4" />
+            </span>
+          </span>
+        </button>
+      }
+    </div>
+  </section>
+} @else {
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <button type="button" data-retour class="gst-bouton gst-bouton-secondaire" (click)="retour()">
+      ← Toutes les tâches
+    </button>
+    <span class="gst-badge gst-badge--neutre">Une seule tâche affichée</span>
+  </div>
+
+  @if (sectionActive() === 'comptes') {
+    <div data-panel="comptes" class="grid gap-5 xl:grid-cols-2">
+      <section class="gst-surface p-6" aria-labelledby="titre-comptes">
+        <h2 id="titre-comptes" class="gst-section-titre">Comptes existants</h2>
+        @if (erreurUtilisateurs()) {
+          <div class="gst-alerte gst-alerte--erreur mt-5" role="alert">{{ erreurUtilisateurs() }}</div>
+        } @else if (utilisateurs().length === 0) {
+          <div class="mt-5"><app-etat-vide message="Aucun compte n’est accessible pour ce profil." /></div>
+        } @else {
+          <ul class="mt-5 divide-y" style="border-color: var(--gst-bordure)">
+            @for (utilisateur of utilisateurs(); track utilisateur.id) {
+              <li class="py-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <p class="truncate text-sm font-semibold text-marine-900">{{ utilisateur.nomComplet }}</p>
+                    <p class="truncate text-xs" style="color: var(--gst-texte-discret)">{{ utilisateur.identifiant }}</p>
+                  </div>
+                  <span class="gst-badge"
+                    [class.gst-badge--succes]="utilisateur.actif"
+                    [class.gst-badge--erreur]="!utilisateur.actif">
+                    {{ utilisateur.actif ? 'Actif' : 'Inactif' }}
+                  </span>
+                </div>
+                <div class="mt-2 flex flex-wrap gap-1.5">
+                  @for (role of utilisateur.roles; track role) {
+                    <span class="gst-badge gst-badge--info">{{ roleNom(role) }}</span>
+                  }
+                </div>
+              </li>
+            }
+          </ul>
+        }
+
+        <details class="mt-5 border-t pt-4" style="border-color: var(--gst-bordure)">
+          <summary class="cursor-pointer text-sm font-semibold text-marine-900">
+            Voir les rôles et permissions
+          </summary>
+          @if (erreurRoles()) {
+            <div class="gst-alerte gst-alerte--erreur mt-3" role="alert">{{ erreurRoles() }}</div>
+          } @else {
+            <ul class="mt-3 space-y-2">
+              @for (role of roles(); track role.id) {
+                <li class="text-sm">
+                  <span class="font-semibold">{{ role.nom }}</span>
+                  <span class="gst-aide">{{ role.permissions.length }} permission(s)</span>
+                </li>
+              } @empty {
+                <li class="gst-aide">Aucun rôle accessible.</li>
+              }
+            </ul>
+            <p class="gst-aide">{{ permissions().length }} permission(s) connue(s) du serveur.</p>
+          }
+        </details>
+      </section>
+
+      <section class="gst-surface p-6" aria-labelledby="titre-creation">
+        <h2 id="titre-creation" class="gst-section-titre">Créer un compte</h2>
+        <p class="gst-aide">Trois étapes courtes ; les listes sont fournies par le serveur.</p>
+        <form class="mt-5" (submit)="$event.preventDefault(); creerUtilisateur()">
+          <fieldset>
+            <legend class="gst-label">1. Identité</legend>
+            <label class="mt-3 block">
+              <span class="gst-label">Identifiant</span>
+              <input class="gst-champ mt-1" name="identifiant" [value]="nouvelIdentifiant()"
+                (input)="nouvelIdentifiant.set($any($event.target).value)" autocomplete="username" required />
+            </label>
+            <label class="mt-3 block">
+              <span class="gst-label">Nom complet</span>
+              <input class="gst-champ mt-1" name="nom" [value]="nouveauNom()"
+                (input)="nouveauNom.set($any($event.target).value)" required />
+            </label>
+            <label class="mt-3 block">
+              <span class="gst-label">Mot de passe provisoire (12 caractères minimum)</span>
+              <input class="gst-champ mt-1" type="password" name="motDePasse" [value]="nouveauMotDePasse()"
+                (input)="nouveauMotDePasse.set($any($event.target).value)" autocomplete="new-password" required />
+            </label>
+          </fieldset>
+
+          <fieldset class="mt-5 border-t pt-4" style="border-color: var(--gst-bordure)">
+            <legend class="gst-label">2. Rôle</legend>
+            @for (role of roles(); track role.id) {
+              <label class="mt-2 flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-sm"
+                style="border-color: var(--gst-bordure)">
+                <input type="checkbox" [checked]="nouveauxRoles().includes(role.id)"
+                  (change)="basculerRole(role.id, $any($event.target).checked)" />
+                {{ role.nom }}
+              </label>
+            }
+          </fieldset>
+
+          <details class="mt-5 border-t pt-4" style="border-color: var(--gst-bordure)">
+            <summary class="cursor-pointer text-sm font-semibold text-marine-900">
+              3. Périmètre (facultatif)
+            </summary>
+            @if (erreurPerimetres()) {
+              <div class="gst-alerte gst-alerte--erreur mt-3" role="alert">{{ erreurPerimetres() }}</div>
+            }
+            <div class="mt-3 grid gap-4 sm:grid-cols-2">
+              <fieldset>
+                <legend class="gst-label">Dépôts</legend>
+                @for (depot of depots(); track depot.id) {
+                  <label class="mt-2 flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-sm"
+                    style="border-color: var(--gst-bordure)">
+                    <input type="checkbox" [checked]="nouveauxDepots().includes(depot.id)"
+                      (change)="basculerDepot(depot.id, $any($event.target).checked)" />
+                    {{ depot.nom }}
+                  </label>
+                } @empty {
+                  <p class="gst-aide">Aucun dépôt attribuable.</p>
+                }
+              </fieldset>
+              <fieldset>
+                <legend class="gst-label">Caisses</legend>
+                @for (caisse of caisses(); track caisse.id) {
+                  <label class="mt-2 flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-sm"
+                    style="border-color: var(--gst-bordure)">
+                    <input type="checkbox" [checked]="nouvellesCaisses().includes(caisse.id)"
+                      (change)="basculerCaisse(caisse.id, $any($event.target).checked)" />
+                    {{ caisse.nom }}
+                  </label>
+                } @empty {
+                  <p class="gst-aide">Aucune caisse attribuable.</p>
+                }
+              </fieldset>
+            </div>
+          </details>
+
+          <button type="submit" class="gst-bouton gst-bouton-primaire mt-6">Créer le compte</button>
+        </form>
+      </section>
+    </div>
+  }
+
+  @if (sectionActive() === 'parametres') {
+    <section data-panel="parametres" class="gst-surface p-6" aria-labelledby="titre-parametres">
+      <h2 id="titre-parametres" class="gst-section-titre">Modifier un paramètre</h2>
+      <p class="gst-aide">Recherchez un réglage, cliquez dessus, puis enregistrez une seule valeur.</p>
+      @if (erreurParametres()) {
+        <div class="gst-alerte gst-alerte--erreur mt-5" role="alert">{{ erreurParametres() }}</div>
+      } @else {
+        <label class="mt-5 block">
+          <span class="gst-label">Rechercher un paramètre</span>
+          <input class="gst-champ mt-1" type="search" [value]="rechercheParametre()"
+            (input)="rechercheParametre.set($any($event.target).value)"
+            placeholder="Exemple : VALIDITE_DEVIS_JOURS" />
+        </label>
+        <div class="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
+          <ul class="max-h-[32rem] divide-y overflow-y-auto rounded-xl border"
+            style="border-color: var(--gst-bordure)">
+            @for (parametre of parametresFiltres(); track parametre.id) {
+              <li>
+                <button type="button" [attr.data-parametre]="parametre.id"
+                  (click)="choisirParametre(parametre.id)"
+                  class="flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm hover:bg-marine-50"
+                  [class.bg-teal-50]="parametreSelectionneId() === parametre.id">
+                  <span class="min-w-0">
+                    <span class="block truncate font-semibold text-marine-900">{{ parametre.cle }}</span>
+                    <span class="gst-aide">{{ parametre.valeur ?? 'Non renseignée' }} · v{{ parametre.version }}</span>
+                  </span>
+                  @if (parametre.aFixer) {
+                    <span class="gst-badge gst-badge--avertissement">À fixer avec le pilote</span>
+                  }
+                </button>
+              </li>
+            } @empty {
+              <li class="p-4"><app-etat-vide message="Aucun paramètre ne correspond à cette recherche." /></li>
+            }
+          </ul>
+
+          @if (parametreSelectionneId()) {
+            <form data-editeur-parametre class="rounded-xl border p-4" style="border-color: var(--gst-bordure)"
+              (submit)="$event.preventDefault(); modifierParametre(parametreSelectionneId()!)">
+              <h3 class="gst-legende">Modifier la valeur</h3>
+              <label class="mt-3 block">
+                <span class="gst-label">Nouvelle valeur</span>
+                <input class="gst-champ mt-1" [value]="valeurParametre()"
+                  (input)="valeurParametre.set($any($event.target).value)" required />
+              </label>
+              <label class="mt-3 block">
+                <span class="gst-label">Motif</span>
+                <input class="gst-champ mt-1" [value]="motifParametre()"
+                  (input)="motifParametre.set($any($event.target).value)"
+                  placeholder="Pourquoi ce changement ?" required />
+              </label>
+              <button type="submit" class="gst-bouton gst-bouton-primaire mt-5">Enregistrer</button>
+            </form>
+          } @else {
+            <div class="rounded-xl border border-dashed p-5 text-sm" style="border-color: var(--gst-bordure)">
+              Sélectionnez un paramètre dans la liste pour afficher son éditeur.
+            </div>
+          }
+        </div>
+      }
+    </section>
+  }
+
+  @if (sectionActive() === 'journal') {
+    <section data-panel="journal" class="gst-surface p-6" aria-labelledby="titre-journal">
+      <h2 id="titre-journal" class="gst-section-titre">Journal d’audit</h2>
+      @if (erreurJournal()) {
+        <div class="gst-alerte gst-alerte--erreur mt-5" role="alert">{{ erreurJournal() }}</div>
+      } @else if (journal().length === 0) {
+        <div class="mt-5"><app-etat-vide message="Aucune opération journalisée n’est accessible." /></div>
+      } @else {
+        <ul class="mt-5 divide-y" style="border-color: var(--gst-bordure)">
+          @for (entree of journal(); track entree.id) {
+            <li class="py-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p class="text-sm font-semibold text-marine-900">{{ entree.action }}</p>
+                <span class="gst-badge gst-badge--neutre">{{ formaterDate(entree.date) }}</span>
+              </div>
+              <p class="gst-aide">{{ entree.typeObjet }} · {{ entree.acteur }}</p>
+              @if (entree.motif) { <p class="gst-aide">{{ entree.motif }}</p> }
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  }
+
+  @if (sectionActive() === 'sauvegardes') {
+    <section data-panel="sauvegardes" class="gst-surface p-6" aria-labelledby="titre-sauvegardes">
+      <h2 id="titre-sauvegardes" class="gst-section-titre">Sauvegardes</h2>
+      @if (erreurSauvegardes()) {
+        <div class="gst-alerte gst-alerte--erreur mt-5" role="alert">{{ erreurSauvegardes() }}</div>
+      } @else if (sauvegardes().length === 0) {
+        <div class="mt-5"><app-etat-vide message="Aucun fichier de sauvegarde n’est détecté." /></div>
+      } @else {
+        <ul class="mt-5 divide-y" style="border-color: var(--gst-bordure)">
+          @for (sauvegarde of sauvegardes(); track sauvegarde.nom) {
+            <li class="gst-ligne">
+              <span class="truncate text-sm font-medium">{{ sauvegarde.nom }}</span>
+              <span class="text-xs" style="color: var(--gst-texte-discret)">
+                {{ formaterTaille(sauvegarde.tailleOctets) }} · {{ formaterDate(sauvegarde.modifieLe) }}
+              </span>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  }
+}

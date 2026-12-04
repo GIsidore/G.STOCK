@@ -1,0 +1,95 @@
+<header class="mb-6 overflow-hidden rounded-3xl border bg-gradient-to-br from-marine-900 via-marine-800 to-teal-900 px-6 py-8 text-white shadow-lg sm:px-10">
+  <div class="flex flex-wrap items-start justify-between gap-6">
+    <div class="max-w-2xl">
+      <p class="text-xs font-semibold uppercase tracking-[0.2em] text-teal-200/90">{{ aujourdhui }}</p>
+      <h1 class="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">Bonjour{{ prenom() ? ', ' + prenom() : '' }} 👋</h1>
+      <p class="mt-3 text-base leading-relaxed text-marine-100/90">Votre tableau de bord G.STOCK : actions du jour, chiffres clés et tendances en un coup d’œil.</p>
+    </div>
+    <button type="button"
+      class="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/20"
+      (click)="charger()">
+      Actualiser
+    </button>
+  </div>
+</header>
+
+@if (erreur()) {
+  <div class="gst-alerte gst-alerte--erreur mb-6" role="alert">
+    <p class="font-semibold">La page n’a pas pu être chargée.</p>
+    <p class="mt-1">{{ erreur() }}</p>
+  </div>
+}
+
+@if (!charge()) {
+  <div class="gst-surface p-10 text-center" role="status" aria-live="polite">
+    <p class="text-sm font-medium" style="color: var(--gst-texte-discret)">Préparation du tableau de bord…</p>
+  </div>
+} @else if (resume()) {
+  <section aria-labelledby="titre-a-faire">
+    <h2 id="titre-a-faire" class="gst-legende mb-3 px-1">À faire maintenant</h2>
+    <div class="grid gap-4 sm:grid-cols-3">
+      @for (tache of taches(); track tache.libelle) {
+        <article class="group gst-surface overflow-hidden border-0 bg-white transition hover:-translate-y-0.5 hover:shadow-xl">
+          <a [routerLink]="tache.route" data-action-rapide
+            class="flex min-h-44 flex-col justify-between p-5"
+            [attr.aria-label]="tache.libelle + ' : ' + tache.valeur + ' ' + tache.detail">
+            <div class="flex items-start justify-between gap-3">
+              <span class="grid size-12 place-items-center rounded-2xl shadow-sm"
+                [class.bg-marine-100]="tache.ton === 'marine'"
+                [class.text-marine-800]="tache.ton === 'marine'"
+                [class.bg-amber-100]="tache.ton === 'ambre'"
+                [class.text-amber-900]="tache.ton === 'ambre'"
+                [class.bg-red-100]="tache.ton === 'rouge'"
+                [class.text-red-900]="tache.ton === 'rouge'">
+                <app-icon [nom]="tache.icone" />
+              </span>
+              <span class="rounded-full bg-slate-100 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-slate-600">Aller</span>
+            </div>
+            <div class="mt-6">
+              <p class="text-sm font-semibold text-slate-500">{{ tache.libelle }}</p>
+              <p class="mt-1 text-4xl font-bold tracking-tight text-marine-900">{{ tache.valeur }}</p>
+              <p class="gst-aide mt-2">{{ tache.detail }}</p>
+            </div>
+          </a>
+        </article>
+      }
+    </div>
+  </section>
+
+  @if (chiffres().length > 0) {
+    <section class="mt-6 grid gap-4 sm:grid-cols-2" aria-label="Chiffres clés">
+      @for (chiffre of chiffres(); track chiffre.libelle) {
+        <div class="gst-surface border-l-4 border-l-teal-600 p-5">
+          <p class="gst-legende">{{ chiffre.libelle }}</p>
+          <p class="mt-2 text-2xl font-bold tracking-tight text-teal-800 sm:text-3xl">{{ chiffre.valeur }}</p>
+        </div>
+      }
+    </section>
+  }
+
+  @if (graphiques()?.ventesParJour || graphiques()?.stockParDepot) {
+    <section class="mt-8" aria-label="Vue d’ensemble">
+      <div class="mb-3 flex items-end justify-between gap-3 px-1">
+        <h2 class="gst-legende">Vue d’ensemble</h2>
+        <p class="text-xs text-slate-500">Données chargées depuis le serveur</p>
+      </div>
+      <div class="grid gap-5 xl:grid-cols-2">
+        @if (graphiques()?.ventesParJour; as ventes) {
+          <app-graphique-barres titre="Ventes des 7 derniers jours" [points]="ventes" />
+        }
+        @if (graphiques()?.stockParDepot; as stock) {
+          <app-graphique-repartition titre="Stock par dépôt" [points]="stock" />
+        }
+      </div>
+    </section>
+  } @else if (!erreur()) {
+    <div class="gst-surface mt-8 p-6">
+      <app-etat-vide message="Aucun graphique disponible pour le moment." />
+    </div>
+  }
+} @else if (charge()) {
+  <div class="gst-surface p-6 sm:p-8">
+    <p class="text-base font-semibold text-marine-900">Bienvenue sur G.STOCK</p>
+    <p class="gst-sous-titre mt-2">Les statistiques ne sont pas disponibles. Utilisez le menu pour naviguer.</p>
+  </div>
+}

@@ -1,0 +1,488 @@
+@import 'tailwindcss';
+
+/* Palette G.STOCK : contraste élevé, surfaces claires, états métier immédiatement lisibles.
+   Les couleurs sémantiques sont neutralisées en mode « contraste renforcé » (voir plus bas). */
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --color-marine-50: #eef5ff;
+  --color-marine-100: #d8e8ff;
+  --color-marine-200: #b7d1ff;
+  --color-marine-300: #86b0ff;
+  --color-marine-400: #4e83f5;
+  --color-marine-500: #2c5fd8;
+  --color-marine-600: #2048ad;
+  --color-marine-700: #1c3c8a;
+  --color-marine-800: #1b336e;
+  --color-marine-900: #152748;
+
+  --color-teal-50: #eefdf9;
+  --color-teal-100: #d4f8ed;
+  --color-teal-200: #afe9db;
+  --color-teal-300: #79d3c1;
+  --color-teal-400: #3fb39f;
+  --color-teal-500: #1f9682;
+  --color-teal-600: #147765;
+  --color-teal-700: #125f52;
+  --color-teal-800: #124c43;
+  --color-teal-900: #103f38;
+
+  --color-encre-900: #101828;
+  --color-encre-700: #344054;
+  --color-encre-600: #475467;
+  --color-encre-500: #667085;
+
+  --color-succes-50: #ecfdf3;
+  --color-succes-600: #067647;
+  --color-succes-700: #05603a;
+
+  --color-avertissement-50: #fffaeb;
+  --color-avertissement-600: #b54708;
+  --color-avertissement-700: #93370d;
+
+  --color-erreur-50: #fef3f2;
+  --color-erreur-600: #b42318;
+  --color-erreur-700: #912018;
+
+  --color-info-50: #eff8ff;
+  --color-info-600: #175cd3;
+  --color-info-700: #1849a9;
+}
+
+:root {
+  color-scheme: light;
+  --gst-fond: #f4f7fb;
+  --gst-surface: #ffffff;
+  --gst-bordure: #d7dfeb;
+  --gst-texte: var(--color-encre-900);
+  --gst-texte-discret: var(--color-encre-600);
+  --gst-primaire: var(--color-marine-800);
+  --gst-primaire-survol: var(--color-marine-700);
+  --gst-accent: var(--color-teal-700);
+  --gst-succes-fond: var(--color-succes-50);
+  --gst-succes-texte: var(--color-succes-700);
+  --gst-avertissement-fond: var(--color-avertissement-50);
+  --gst-avertissement-texte: var(--color-avertissement-700);
+  --gst-erreur-fond: var(--color-erreur-50);
+  --gst-erreur-texte: var(--color-erreur-700);
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--gst-fond);
+  color: var(--gst-texte);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-teal-600);
+  outline-offset: 2px;
+}
+
+/* --- Composants réutilisables : une seule façon de présenter une information. --- */
+
+.gst-surface {
+  background-color: var(--gst-surface);
+  border: 1px solid var(--gst-bordure);
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px rgb(16 24 40 / 5%), 0 8px 24px rgb(16 24 40 / 4%);
+}
+
+.gst-titre-page {
+  margin: 0;
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 1.875rem);
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--gst-primaire);
+}
+
+.gst-sous-titre {
+  margin: 0.375rem 0 0;
+  font-size: 0.9375rem;
+  color: var(--gst-texte-discret);
+  max-width: 70ch;
+}
+
+.gst-section-titre {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.35;
+  font-weight: 650;
+  color: var(--gst-primaire);
+}
+
+.gst-legende {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gst-texte-discret);
+}
+
+.gst-label {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 650;
+  color: var(--gst-texte);
+}
+
+.gst-champ {
+  width: 100%;
+  min-height: 2.75rem;
+  border: 1px solid #aab6c8;
+  border-radius: 0.7rem;
+  background-color: #fff;
+  color: var(--gst-texte);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.9375rem;
+}
+
+.gst-champ::placeholder {
+  color: var(--color-encre-500);
+}
+
+.gst-champ:hover {
+  border-color: var(--color-marine-400);
+}
+
+.gst-aide {
+  margin-top: 0.3rem;
+  font-size: 0.8125rem;
+  color: var(--gst-texte-discret);
+}
+
+/* --- Diagrammes du tableau de bord : lisibles sans dépendance graphique externe. --- */
+
+.gst-axe {
+  stroke: var(--gst-bordure);
+  stroke-width: 2;
+}
+
+.gst-barre {
+  fill: var(--color-teal-600);
+}
+
+.gst-graphique-valeur {
+  fill: var(--gst-primaire);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.gst-graphique-libelle {
+  fill: var(--gst-texte-discret);
+  font-size: 11px;
+}
+
+.gst-camembert {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 9999px;
+  box-shadow: 0 1px 2px rgb(16 24 40 / 8%);
+}
+
+.gst-camembert-creuse {
+  width: 52%;
+  height: 52%;
+  border-radius: 9999px;
+  background: var(--gst-surface);
+  box-shadow: inset 0 0 0 1px var(--gst-bordure);
+}
+
+.gst-bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.55rem 1.15rem;
+  border: 1px solid transparent;
+  border-radius: 0.7rem;
+  font-size: 0.9375rem;
+  font-weight: 650;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, transform 120ms ease;
+}
+
+.gst-bouton:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.gst-bouton:not(:disabled):active {
+  transform: translateY(1px);
+}
+
+.gst-bouton-primaire {
+  background-color: var(--gst-primaire);
+  color: #fff;
+}
+
+.gst-bouton-primaire:not(:disabled):hover {
+  background-color: var(--gst-primaire-survol);
+}
+
+.gst-bouton-secondaire {
+  background-color: #fff;
+  border-color: var(--gst-bordure);
+  color: var(--gst-primaire);
+}
+
+.gst-bouton-secondaire:not(:disabled):hover {
+  background-color: var(--color-marine-50);
+  border-color: var(--color-marine-300);
+}
+
+.gst-bouton-succes {
+  background-color: var(--color-teal-700);
+  color: #fff;
+}
+
+.gst-bouton-succes:not(:disabled):hover {
+  background-color: var(--color-teal-800);
+}
+
+.gst-bouton-danger {
+  background-color: var(--color-erreur-600);
+  color: #fff;
+}
+
+.gst-bouton-danger:not(:disabled):hover {
+  background-color: var(--color-erreur-700);
+}
+
+.gst-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.gst-badge::before {
+  content: '';
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 999px;
+  background-color: currentColor;
+}
+
+.gst-badge--neutre {
+  background-color: #f2f4f7;
+  color: var(--color-encre-700);
+}
+
+.gst-badge--info {
+  background-color: var(--color-info-50);
+  color: var(--color-info-700);
+}
+
+.gst-badge--succes {
+  background-color: var(--gst-succes-fond);
+  color: var(--gst-succes-texte);
+}
+
+.gst-badge--avertissement {
+  background-color: var(--gst-avertissement-fond);
+  color: var(--gst-avertissement-texte);
+}
+
+.gst-badge--erreur {
+  background-color: var(--gst-erreur-fond);
+  color: var(--gst-erreur-texte);
+}
+
+.gst-alerte {
+  border-radius: 0.8rem;
+  border: 1px solid;
+  padding: 0.85rem 1rem;
+  font-size: 0.9375rem;
+}
+
+.gst-alerte--information {
+  background-color: var(--color-info-50);
+  border-color: #b2ddff;
+  color: var(--color-info-700);
+}
+
+.gst-alerte--succes {
+  background-color: var(--gst-succes-fond);
+  border-color: #abefc6;
+  color: var(--gst-succes-texte);
+}
+
+.gst-alerte--avertissement {
+  background-color: var(--gst-avertissement-fond);
+  border-color: #fedf89;
+  color: var(--gst-avertissement-texte);
+}
+
+.gst-alerte--erreur {
+  background-color: var(--gst-erreur-fond);
+  border-color: #fecdca;
+  color: var(--gst-erreur-texte);
+}
+
+.gst-etat-vide {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border: 1px dashed var(--gst-bordure);
+  border-radius: 0.8rem;
+  padding: 1rem;
+  font-size: 0.9375rem;
+  color: var(--gst-texte-discret);
+}
+
+.gst-etape {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--gst-accent);
+}
+
+.gst-etape > span {
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 999px;
+  background-color: var(--color-teal-50);
+  color: var(--color-teal-800);
+}
+
+.gst-ligne {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--gst-bordure);
+}
+
+.gst-ligne:last-child {
+  border-bottom: none;
+}
+
+.gst-valeur {
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+
+.gst-barre {
+  height: 0.5rem;
+  border-radius: 999px;
+  background-color: #e4e9f1;
+  overflow: hidden;
+}
+
+.gst-barre > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background-color: var(--color-teal-600);
+}
+
+.gst-lien-actif {
+  background-color: var(--color-marine-50);
+  color: var(--gst-primaire) !important;
+  font-weight: 700;
+  box-shadow: inset 3px 0 0 var(--gst-accent);
+}
+
+.contraste-renforce .gst-lien-actif {
+  background-color: #fff;
+  border: 2px solid var(--gst-primaire);
+  box-shadow: none;
+}
+
+.gst-saut-contenu {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  background-color: #fff;
+  padding: 0.6rem 1rem;
+  border-radius: 0 0 0.6rem 0.6rem;
+}
+
+.gst-saut-contenu:focus {
+  left: 0;
+}
+
+/* --- Réglages de confort, appliqués par PreferencesAffichage. --- */
+
+.contraste-renforce {
+  --gst-fond: #ffffff;
+  --gst-surface: #ffffff;
+  --gst-bordure: #1f2937;
+  --gst-texte: #000000;
+  --gst-texte-discret: #1f2937;
+  --gst-primaire: #001b5e;
+  --gst-primaire-survol: #00308f;
+  --gst-accent: #004d3d;
+  --gst-succes-fond: #ffffff;
+  --gst-succes-texte: #005c2e;
+  --gst-avertissement-fond: #ffffff;
+  --gst-avertissement-texte: #7a3d00;
+  --gst-erreur-fond: #ffffff;
+  --gst-erreur-texte: #8b0000;
+}
+
+.contraste-renforce .gst-surface {
+  box-shadow: none;
+  border-width: 2px;
+}
+
+.contraste-renforce .gst-champ {
+  border-color: #1f2937;
+  border-width: 2px;
+}
+
+.contraste-renforce .gst-bouton-primaire,
+.contraste-renforce .gst-bouton-succes,
+.contraste-renforce .gst-bouton-danger {
+  background-color: var(--gst-primaire);
+  color: #fff;
+  border-color: #000;
+}
+
+.contraste-renforce .gst-badge {
+  border: 2px solid currentColor;
+  background-color: #fff;
+}
+
+.texte-agrandi {
+  font-size: 112.5%;
+}
+
+.texte-agrandi .gst-champ,
+.texte-agrandi .gst-bouton {
+  min-height: 3.15rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

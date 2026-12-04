@@ -1,0 +1,203 @@
+<a href="#contenu" class="gst-saut-contenu">Aller au contenu principal</a>
+
+<div class="min-h-screen lg:flex">
+  @if (menuOuvert()) {
+    <button
+      type="button"
+      class="fixed inset-0 z-30 cursor-default bg-marine-900/50 lg:hidden"
+      aria-label="Fermer le menu"
+      (click)="menuOuvert.set(false)"
+    ></button>
+  }
+
+  <aside
+    class="fixed inset-y-0 left-0 z-40 flex w-72 flex-col border-r bg-white transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0"
+    style="border-color: var(--gst-bordure)"
+    [class.translate-x-0]="menuOuvert()"
+    [class.-translate-x-full]="!menuOuvert()"
+  >
+    <div class="flex items-center gap-3 border-b px-6 py-5" style="border-color: var(--gst-bordure)">
+      <div class="grid size-10 place-items-center rounded-xl bg-marine-900 text-sm font-bold text-white">
+        GS
+      </div>
+      <div class="min-w-0">
+        <p class="truncate text-base font-semibold tracking-tight text-marine-900">G.STOCK</p>
+        <p class="truncate text-xs" style="color: var(--gst-texte-discret)">Gestion commerciale et de stock</p>
+      </div>
+      <button
+        type="button"
+        class="ml-auto rounded-lg p-2 hover:bg-slate-100"
+        style="color: var(--gst-texte-discret)"
+        aria-label="Fermer le menu"
+        (click)="menuOuvert.set(false)"
+      >
+        <app-icon nom="fermer" />
+      </button>
+    </div>
+
+    <nav class="flex-1 overflow-y-auto px-4 py-6" aria-label="Navigation principale">
+      @for (groupe of groupes(); track groupe.titre) {
+        <div class="mb-6">
+          <p class="gst-legende px-3 pb-2">{{ groupe.titre }}</p>
+          <ul class="space-y-1">
+            @for (lien of groupe.liens; track lien.route) {
+              <li>
+                <a
+                  [routerLink]="lien.route"
+                  routerLinkActive="gst-lien-actif"
+                  [routerLinkActiveOptions]="{ exact: true }"
+                  (click)="fermerMenus()"
+                  class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors"
+                  style="color: var(--gst-texte-discret)"
+                >
+                  <app-icon [nom]="lien.icone" class="text-teal-700" />
+                  <span class="truncate font-medium">{{ lien.libelle }}</span>
+                </a>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </nav>
+
+    <div class="border-t px-6 py-4" style="border-color: var(--gst-bordure)">
+      <p class="text-xs" style="color: var(--gst-texte-discret)">G.STOCK · exploitation quotidienne</p>
+      <p class="mt-1 text-[11px]" style="color: var(--gst-texte-discret)">Document de gestion, non fiscal.</p>
+    </div>
+  </aside>
+
+  <div class="flex min-w-0 flex-1 flex-col">
+    <header class="sticky top-0 z-20 border-b bg-white/95 backdrop-blur" style="border-color: var(--gst-bordure)">
+      <div class="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:px-6 lg:px-10">
+        <button
+          type="button"
+          class="rounded-lg p-2"
+          style="color: var(--gst-texte-discret)"
+          aria-label="Ouvrir le menu"
+          (click)="menuOuvert.set(true)"
+        >
+          <app-icon nom="menu" />
+        </button>
+
+        <div class="min-w-0">
+          <p class="text-xs" style="color: var(--gst-texte-discret)">G.STOCK</p>
+          <p class="truncate text-sm font-semibold text-marine-900">{{ titreCourant() }}</p>
+        </div>
+
+        <div class="relative ml-auto flex items-center gap-1">
+          <button
+            type="button"
+            class="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium hover:bg-slate-50"
+            style="color: var(--gst-texte-discret)"
+            [attr.aria-expanded]="affichageOuvert()"
+            aria-label="Réglages d’affichage"
+            (click)="basculerAffichage()"
+          >
+            <app-icon nom="oeil" class="size-5" />
+            <span class="hidden sm:inline">Affichage</span>
+          </button>
+          @if (affichageOuvert()) {
+            <div
+              class="absolute right-0 top-12 z-30 w-72 rounded-2xl border bg-white p-3 shadow-xl"
+              style="border-color: var(--gst-bordure)"
+              role="group"
+              aria-label="Confort de lecture"
+            >
+              <p class="gst-legende px-1 pb-2">Confort de lecture</p>
+              <button
+                type="button"
+                class="flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-50"
+                [attr.aria-pressed]="affichage.contrasteRenforce()"
+                (click)="basculerContraste()"
+              >
+                <span class="flex items-center gap-2">
+                  <app-icon nom="contraste" class="size-4 text-teal-700" />
+                  Contraste renforcé
+                </span>
+                <span
+                  class="gst-badge"
+                  [class.gst-badge--succes]="affichage.contrasteRenforce()"
+                  [class.gst-badge--neutre]="!affichage.contrasteRenforce()"
+                >
+                  {{ affichage.contrasteRenforce() ? 'Activé' : 'Désactivé' }}
+                </span>
+              </button>
+              <button
+                type="button"
+                class="flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-50"
+                [attr.aria-pressed]="affichage.texteAgrandi()"
+                (click)="basculerTexte()"
+              >
+                <span class="flex items-center gap-2">
+                  <app-icon nom="texte" class="size-4 text-teal-700" />
+                  Texte agrandi
+                </span>
+                <span
+                  class="gst-badge"
+                  [class.gst-badge--succes]="affichage.texteAgrandi()"
+                  [class.gst-badge--neutre]="!affichage.texteAgrandi()"
+                >
+                  {{ affichage.texteAgrandi() ? 'Activé' : 'Désactivé' }}
+                </span>
+              </button>
+              <p class="mt-2 px-3 text-xs" style="color: var(--gst-texte-discret)">
+                Réglage visuel uniquement : les données et les droits restent ceux du serveur.
+              </p>
+            </div>
+          }
+
+          <div class="relative ml-1">
+            <button
+              type="button"
+              class="flex items-center gap-2 rounded-full border py-1.5 pl-1.5 pr-3 text-sm hover:bg-slate-50"
+              style="border-color: var(--gst-bordure)"
+              [attr.aria-expanded]="profilOuvert()"
+              aria-label="Menu du compte"
+              (click)="profilOuvert.set(!profilOuvert()); affichageOuvert.set(false)"
+            >
+              <span class="grid size-8 place-items-center rounded-full bg-teal-100 text-xs font-bold text-teal-800">
+                {{ initiales() }}
+              </span>
+              <span class="hidden max-w-36 truncate font-medium sm:inline" style="color: var(--gst-texte-discret)">
+                {{ auth.nomAffiche() }}
+              </span>
+            </button>
+
+            @if (profilOuvert()) {
+              <div
+                class="absolute right-0 mt-2 w-64 rounded-2xl border bg-white p-2 shadow-xl"
+                style="border-color: var(--gst-bordure)"
+                role="menu"
+              >
+                <div class="px-3 py-2">
+                  <p class="truncate text-sm font-semibold">{{ auth.nomAffiche() }}</p>
+                  <p class="truncate text-xs" style="color: var(--gst-texte-discret)">{{ auth.utilisateur()?.identifiant }}</p>
+                  <p class="mt-1 text-xs text-teal-700">
+                    {{ auth.utilisateur()?.permissions?.length ?? 0 }} permissions actives
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  role="menuitem"
+                  class="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-50"
+                  (click)="deconnexion()"
+                >
+                  <app-icon nom="deconnexion" class="size-4" />
+                  Se déconnecter
+                </button>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="contenu" class="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-10">
+      <router-outlet />
+    </main>
+
+    <footer class="border-t px-4 py-4 text-center text-xs" style="border-color: var(--gst-bordure); color: var(--gst-texte-discret)">
+      G.STOCK · Montants en FCFA entiers · Aucune donnée fiscale
+    </footer>
+  </div>
+</div>

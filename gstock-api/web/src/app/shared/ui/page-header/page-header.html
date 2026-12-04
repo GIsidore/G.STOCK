@@ -1,0 +1,11 @@
+<div class="mb-7 flex flex-wrap items-start justify-between gap-4">
+  <div class="min-w-0">
+    <h1 class="gst-titre-page">{{ titre() }}</h1>
+    @if (sousTitre()) {
+      <p class="gst-sous-titre">{{ sousTitre() }}</p>
+    }
+  </div>
+  <div class="flex flex-wrap items-center gap-2">
+    <ng-content />
+  </div>
+</div>

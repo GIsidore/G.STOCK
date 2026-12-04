@@ -1,0 +1,47 @@
+<div class="mx-auto max-w-5xl">
+  <h1 class="gst-titre-page">Caisse</h1>
+  <p class="gst-sous-titre">
+    La clôture calcule l'écart et déclenche une sauvegarde automatique avant toute mise à jour.
+  </p>
+
+  @if (erreur()) {
+    <p class="gst-alerte gst-alerte--erreur mt-6" role="alert">{{ erreur() }}</p>
+  }
+
+  <form class="gst-surface mt-6 p-6" (submit)="$event.preventDefault(); cloturer()">
+    <label class="gst-label" for="caisse-session">Session ouverte</label>
+    <select id="caisse-session" [value]="sessionId()" (change)="sessionId.set($any($event.target).value)"
+      class="gst-champ mt-2">
+      <option value="">— Choisir une session —</option>
+      @for (session of sessions(); track session.id) {
+        <option [value]="session.id">{{ session.id }} — fond {{ session.fondInitial }} FCFA</option>
+      }
+    </select>
+
+    <div class="mt-5 grid gap-4 sm:grid-cols-2">
+      <div>
+        <label class="gst-label" for="caisse-montant">Montant compté (FCFA)</label>
+        <input id="caisse-montant" type="number" min="0" step="1" [value]="montantCompte()"
+          (input)="montantCompte.set($any($event.target).value === '' ? null : $any($event.target).valueAsNumber)"
+          class="gst-champ mt-2" />
+      </div>
+      <div>
+        <label class="gst-label" for="caisse-motif">Motif d'écart</label>
+        <input id="caisse-motif" type="text" [value]="motifEcart()" (input)="motifEcart.set($any($event.target).value)"
+          class="gst-champ mt-2" />
+      </div>
+    </div>
+    <button type="submit"
+      class="gst-bouton gst-bouton-primaire mt-6">
+      Clôturer la session
+    </button>
+  </form>
+
+  @if (cloture(); as c) {
+    <div class="mt-6 rounded-2xl border border-teal-200 bg-teal-50 p-6 text-sm text-teal-900" role="status">
+      <h2 class="font-semibold">Session {{ c.sessionId }} {{ c.statut }}</h2>
+      <p class="mt-3">Écart : {{ c.ecart }} FCFA</p>
+      <p>sauvegarde automatique : {{ c.sauvegardeDeclenchee }}</p>
+    </div>
+  }
+</div>

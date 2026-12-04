@@ -1,0 +1,66 @@
+<div class="mx-auto max-w-5xl">
+  <h1 class="gst-titre-page">Encaissements</h1>
+  <p class="gst-sous-titre">
+    Montant reçu, montant imputé, rendu et avance client sont calculés par le backend.
+  </p>
+
+  @if (erreur()) {
+    <p class="gst-alerte gst-alerte--erreur mt-6" role="alert">{{ erreur() }}</p>
+  }
+
+  <form class="gst-surface mt-6 p-6" (submit)="$event.preventDefault(); enregistrer()">
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div>
+        <label class="gst-label" for="paiement-vente">Vente à régler</label>
+        <select id="paiement-vente" [value]="venteId()" (change)="venteId.set($any($event.target).value)"
+          class="gst-champ mt-2">
+          <option value="">— Choisir une vente —</option>
+          @for (vente of ventes(); track vente.id) {
+            <option [value]="vente.id">{{ vente.numero ?? 'Brouillon' }} — {{ vente.total }} FCFA ({{ vente.statut }})</option>
+          }
+        </select>
+      </div>
+      <div>
+        <label class="gst-label" for="paiement-mode">Mode de paiement</label>
+        <select id="paiement-mode" [value]="modePaiementCode()" (change)="modePaiementCode.set($any($event.target).value)"
+          class="gst-champ mt-2">
+          <option value="">— Choisir un mode —</option>
+          @for (mode of modesPaiement(); track mode.code) { <option [value]="mode.code">{{ mode.libelle }}</option> }
+        </select>
+      </div>
+      <div>
+        <label class="gst-label" for="paiement-montant">Montant reçu (FCFA)</label>
+        <input id="paiement-montant" type="number" min="0" step="1" [value]="montantRecu()"
+          (input)="montantRecu.set($any($event.target).value)"
+          class="gst-champ mt-2" />
+      </div>
+      <div>
+        <label class="gst-label" for="paiement-reference">Référence (mobile money / virement)</label>
+        <input id="paiement-reference" type="text" [value]="reference()"
+          (input)="reference.set($any($event.target).value)"
+          class="gst-champ mt-2" />
+      </div>
+      <div class="sm:col-span-2">
+        <label class="gst-label" for="paiement-operateur">Opérateur</label>
+        <input id="paiement-operateur" type="text" [value]="operateur()"
+          (input)="operateur.set($any($event.target).value)"
+          class="gst-champ mt-2" />
+      </div>
+    </div>
+    <button type="submit"
+      class="gst-bouton gst-bouton-primaire mt-6">
+      Enregistrer l'encaissement
+    </button>
+  </form>
+
+  @if (paiement(); as p) {
+    <div class="mt-6 rounded-2xl border border-teal-200 bg-teal-50 p-6 text-sm text-teal-900" role="status">
+      <h2 class="font-semibold">Encaissement enregistré</h2>
+      <p class="mt-3">Reçu : <span class="font-medium tabular-nums">{{ p.montantRecu }} FCFA</span></p>
+      <p>Imputé : <span class="font-medium tabular-nums">{{ p.montantImpute }} FCFA</span></p>
+      <p>Rendu : <span class="font-medium tabular-nums">{{ p.montantRendu }} FCFA</span></p>
+      <p>Avance client : <span class="font-medium tabular-nums">{{ p.montantAvance }} FCFA</span></p>
+      <p class="mt-3">Vérification : {{ p.statutVerification }}</p>
+    </div>
+  }
+</div>

@@ -1,0 +1,25 @@
+<section class="gst-surface p-5 sm:p-6" [attr.aria-label]="titre()">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <h2 class="gst-section-titre">{{ titre() }}</h2>
+    <span class="gst-badge gst-badge--neutre">7 jours</span>
+  </div>
+
+  <svg class="gst-graphique mt-5 h-44 w-full" viewBox="0 0 700 170" role="img"
+    [attr.aria-label]="vide() ? titre() + ' : aucune vente sur sept jours' : titre() + ' : ' + description()">
+    <line x1="0" y1="136" x2="700" y2="136" class="gst-axe" />
+    @for (barre of barres(); track $index) {
+      <rect class="gst-barre" [attr.x]="barre.x" [attr.y]="barre.y" width="56"
+        [attr.height]="barre.hauteur" rx="6" />
+      @if (!vide()) {
+        <text class="gst-graphique-valeur" [attr.x]="barre.x + 28" [attr.y]="barre.y - 6"
+          text-anchor="middle">{{ formater(barre.valeur) }}</text>
+      }
+      <text class="gst-graphique-libelle" [attr.x]="barre.x + 28" y="158" text-anchor="middle">
+        {{ barre.libelle }}
+      </text>
+    }
+  </svg>
+  <p class="gst-aide">
+    {{ vide() ? 'Aucune vente validée sur les sept derniers jours.' : 'Une barre égale le nombre de ventes validées ce jour-là.' }}
+  </p>
+</section>

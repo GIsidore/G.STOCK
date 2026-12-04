@@ -1,0 +1,54 @@
+<app-page-header
+  titre="Documents"
+  sousTitre="Imprimez un document de gestion : le premier tirage est l'original, les suivants portent la mention DUPLICATA."
+/>
+
+@if (erreur()) {
+  <p class="gst-alerte gst-alerte--erreur mb-6" role="alert">{{ erreur() }}</p>
+}
+
+<section class="gst-surface p-6">
+  <div class="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
+    <div>
+      <label class="gst-label" for="document-type">Type de document</label>
+      <select id="document-type" class="gst-champ mt-2" [value]="type()"
+        (change)="type.set($any($event.target).value)">
+        @for (choix of types; track choix.code) {
+          <option [value]="choix.code">{{ choix.libelle }}</option>
+        }
+      </select>
+    </div>
+    <div>
+      <label class="gst-label" for="document-numero">Numéro</label>
+      <input id="document-numero" class="gst-champ mt-2" type="text" [value]="numero()"
+        (input)="numero.set($any($event.target).value)" placeholder="FAC-000001" />
+    </div>
+    <button type="button" class="gst-bouton gst-bouton-primaire" (click)="imprimer()">
+      <app-icon nom="document" class="size-5" />
+      Imprimer
+    </button>
+  </div>
+</section>
+
+@if (document(); as document) {
+  <section class="gst-surface mt-6 p-6" role="status">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h2 class="gst-section-titre">{{ document.numero }}</h2>
+      @if (document.duplicata) {
+        <app-badge statut="DUPLICATA" />
+      } @else {
+        <app-badge statut="VALIDEE" />
+      }
+    </div>
+    <div class="mt-5 space-y-2 text-sm">
+      @if (document.nomClient) {
+        <div class="gst-ligne"><span>Client</span><span class="gst-valeur">{{ document.nomClient }}</span></div>
+      }
+      @if (document.total) {
+        <div class="gst-ligne"><span>Total</span><span class="gst-valeur">{{ document.total }} FCFA</span></div>
+      }
+      <div class="gst-ligne"><span>Type</span><span class="gst-valeur">{{ document.type }}</span></div>
+    </div>
+    <p class="gst-alerte gst-alerte--information mt-5">{{ document.mention }}</p>
+  </section>
+}
